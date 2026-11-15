@@ -104,8 +104,7 @@ function CreateQuestion({ quizId }: { quizId: string }) {
   })
 
   function getColor(index: number) {
-    if (index >= 0 && index <= 6) return ANSWER_ORBS_TAILWIND[index]
-    return "bg-[#9D4EDD]"
+    return ANSWER_ORBS_TAILWIND[index] ?? "bg-[#9D4EDD]"
   }
 
   return (

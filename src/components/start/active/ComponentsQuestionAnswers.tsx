@@ -9,12 +9,13 @@ const ItemButtonAnswer = lazy(() => import("./ItemButtonAnswer"))
 import { cn } from "@/lib/utils"
 import { type IAnswer } from "@/interface/answer"
 import { getReportsAnswersCorrectCounts, type IAnswerUserEntry, type IReportQuestionAnswerCounts } from "@/api/reports"
+import { ANSWER_ORBS } from "@/constants/palette"
 
 const answerOptionGlassBase =
   "glass-start-slab w-full rounded-lg px-3.5 py-3 text-sm font-semibold sm:px-5 sm:py-3.5 sm:text-base lg:text-lg"
 
-function leaderAnswerEndTintClass(isCorrect: boolean) {
-  return isCorrect ? "glass-start-slab-faithful text-white" : "glass-start-slab-muted"
+function getLeaderAnswerColor(index: number) {
+  return ANSWER_ORBS[index] ?? ANSWER_ORBS[ANSWER_ORBS.length - 1]
 }
 
 function playerAnswerEndTintClass(
@@ -142,7 +143,7 @@ function AnswerOptionsList({
     <Suspense
       fallback={
         <ul className={cn("flex w-full flex-col gap-2")}>
-          {Array.from({ length: 4}).map((_, i) => (
+          {Array.from({ length: 4 }).map((_, i) => (
             <li
               key={i}
               className="glass-start-slab relative w-full rounded-lg px-3.5 py-3 text-sm font-medium text-transparent opacity-90 sm:px-5 sm:py-3.5 sm:text-base lg:text-lg xl:text-4xl"
@@ -155,7 +156,7 @@ function AnswerOptionsList({
       }
     >
       <ul className={cn("w-full flex-col grid-cols-2 gap-2 xl:gap-3", renderedAnswers.length % 2 ? "flex" : "flex xl:grid")}>
-        {renderedAnswers.map((answer) => {
+        {renderedAnswers.map((answer, answerIndex) => {
           const isCorrect = !!answer?.check
           const isSelected = selectedAnswerId === answer.id
           const isSubmitting = submittingAnswerId === answer.id
@@ -166,12 +167,12 @@ function AnswerOptionsList({
                 <ItemSubAnswer
                   id={answer.id}
                   results={results}
+                  answerColor={getLeaderAnswerColor(answerIndex)}
                   getCount={getCount}
                   description={answer.description}
                   liveCount={showLiveAnswerCounts ? (liveCountsByAnswerId?.get(answer.id) ?? 0) : null}
                   participantsTotal={participantsTotal}
                   answerOptionGlassBase={answerOptionGlassBase}
-                  endTintClass={leaderAnswerEndTintClass(isCorrect)}
                   answerers={answerersByAnswerId.get(answer.id) ?? []}
                   viewerTgId={viewerTgId}
                   isCorrectAnswer={isCorrect}

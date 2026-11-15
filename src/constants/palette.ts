@@ -42,19 +42,19 @@ export type ElementTheme = {
 
 export const ANSWER_ORBS: ElementOrbColors = [
   "#E63946", // красный
+  "#118AB2", // синий
   "#F4A261", // оранжевый
   "#E9C46A", // жёлтый
   "#06A77D", // зелёный
-  "#118AB2", // синий
   "#9D4EDD", // фиолетовый
 ]
 
 export const ANSWER_ORBS_TAILWIND: ElementOrbColors = [
   "bg-[#E63946]", // красный
+  "bg-[#118AB2]", // синий
   "bg-[#F4A261]", // оранжевый
   "bg-[#E9C46A]", // жёлтый
   "bg-[#06A77D]", // зелёный
-  "bg-[#118AB2]", // синий
   "bg-[#9D4EDD]", // фиолетовый
 ]
 

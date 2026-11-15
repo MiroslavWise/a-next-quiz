@@ -1,3 +1,5 @@
+import { Check } from "lucide-react"
+
 import GetCount from "./ItemGetCount"
 import { AnswerersAvatarStack } from "./AnswerersAvatarStack"
 
@@ -6,9 +8,9 @@ import type { IAnswerUserEntry } from "@/api/reports"
 
 interface IProps {
   id: string
+  answerColor: string
   answerOptionGlassBase: string
   results: boolean
-  endTintClass: string
   description: string
   getCount(answerId: string): number
   /** Живой tally в GAME (`count-answers`); `null` — не показывать. */
@@ -24,9 +26,9 @@ interface IProps {
 
 function ItemSubAnswer({
   id,
+  answerColor,
   answerOptionGlassBase,
   results,
-  endTintClass,
   getCount,
   description,
   liveCount = null,
@@ -48,11 +50,16 @@ function ItemSubAnswer({
           "relative overflow-hidden select-none",
           showLiveTally && "flex items-center gap-3", 
           answerOptionGlassBase,
-          results ? endTintClass : null,
         )}
+        style={{
+          borderColor: `color-mix(in srgb, ${answerColor} 80%, white 10%)`,
+          backgroundColor: `color-mix(in srgb, ${answerColor} 22%, #121418)`,
+          boxShadow: `4px 4px 0 0 color-mix(in srgb, ${answerColor} 55%, #0a0c0b 45%)`,
+        }}
       >
         {showCountBar && <GetCount fraction={getCount(id)} />}
         <span className="relative z-1 min-w-0 flex-1 xl:text-4xl">{description}</span>
+        {results && isCorrectAnswer ? <Check className="relative z-1 size-4.5 shrink-0" aria-hidden /> : null}
         {showLiveTally ? (
           <span
             className="relative z-1 inline-flex min-w-6 shrink-0 items-center justify-center rounded-md bg-black/40 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums"
