@@ -27,7 +27,7 @@ import { Points } from "@/enum/points"
 import { postCreateQuestion } from "@/api/questions"
 import { postUploadFileQuestion } from "@/api/upload-file"
 import { DEFAULT_CREATE_QUESTION_BONUSES, questionBonusesToApi } from "@/enum/question-bonus"
-import { ANSWER_ORBS } from "@/constants/palette"
+import { ANSWER_ORBS_TAILWIND } from "@/constants/palette"
 
 function CreateQuestion({ quizId }: { quizId: string }) {
   const router = useRouter()
@@ -104,7 +104,7 @@ function CreateQuestion({ quizId }: { quizId: string }) {
   })
 
   function getColor(index: number) {
-    if(index >=0 && index <=5) return "bg-[" + ANSWER_ORBS[index] + "]"
+    if (index >= 0 && index <= 6) return ANSWER_ORBS_TAILWIND[index]
     return "bg-[#9D4EDD]"
   }
 

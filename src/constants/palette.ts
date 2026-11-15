@@ -49,6 +49,15 @@ export const ANSWER_ORBS: ElementOrbColors = [
   "#9D4EDD", // фиолетовый
 ]
 
+export const ANSWER_ORBS_TAILWIND: ElementOrbColors = [
+  "bg-[#E63946]", // красный
+  "bg-[#F4A261]", // оранжевый
+  "bg-[#E9C46A]", // жёлтый
+  "bg-[#06A77D]", // зелёный
+  "bg-[#118AB2]", // синий
+  "bg-[#9D4EDD]", // фиолетовый
+]
+
 /** Семантические темы по стихии — токены QAND. `--orb-bg-*` и `--orb-border-*` совпадают. */
 export const ELEMENT_THEMES: Record<ElementThemeId, ElementTheme> = {
   none: {
