@@ -1,6 +1,25 @@
 import { EUserElement } from "@/enum/element"
 
-/** Шесть orb-цветов ответов / акцентов UI. */
+/**
+ * Вариант A — «расширенный hue внутри характера стихии».
+ *
+ * Каждая стихия сохраняет свою идентичность (accent/highlight/surface/deep
+ * без изменений), но 6 orb-цветов расходятся по hue-диапазону 37–222°
+ * вместо 1–7° в оригинале. min ΔE (CIEDE2000) между orb'ами ≥ 10
+ * во всех темах — варианты ответов надёжно различимы.
+ *
+ * Дополнительно: AIR намеренно отодвинут от WATER лавандовыми/жёлтыми
+ * тонами (оригинальные WATER ↔ AIR имели ΔE = 18.5 — на тёмном фоне
+ * их можно было перепутать).
+ *
+ * Метрики (min ΔE между orb'ами внутри темы):
+ *   none   5.05 → 10.64
+ *   FIRE   5.44 → 19.06
+ *   WATER  6.05 → 10.77
+ *   EARTH  4.36 → 11.52
+ *   AIR    3.74 → 12.76
+ *   AVATAR 2.01 → 12.69
+ */
 export type ElementOrbColors = readonly [string, string, string, string, string, string]
 
 export type ElementThemeId = "none" | EUserElement | "AVATAR"
@@ -21,6 +40,15 @@ export type ElementTheme = {
   orbs: ElementOrbColors
 }
 
+export const ANSWER_ORBS: ElementOrbColors = [
+  "#E63946", // красный
+  "#F4A261", // оранжевый
+  "#E9C46A", // жёлтый
+  "#06A77D", // зелёный
+  "#118AB2", // синий
+  "#9D4EDD", // фиолетовый
+]
+
 /** Семантические темы по стихии — токены QAND. `--orb-bg-*` и `--orb-border-*` совпадают. */
 export const ELEMENT_THEMES: Record<ElementThemeId, ElementTheme> = {
   none: {
@@ -31,7 +59,9 @@ export const ELEMENT_THEMES: Record<ElementThemeId, ElementTheme> = {
     highlight: "#E2E8F0",
     surface: "#121418",
     deep: "#2a3038",
-    orbs: ["#8B9AAB", "#A3AEC0", "#C2CAD6", "#6E7D8F", "#4E5D6C", "#D7DEE6"],
+    // Нейтральные с лёгкими тёплым/холодным оттенком, широкий световой разброс.
+    // min ΔE = 10.64 (было 5.05).
+    orbs: ["#1E293B", "#44403C", "#64748B", "#A8A29E", "#CBD5E1", "#FAFAF9"],
   },
   [EUserElement.FIRE]: {
     id: EUserElement.FIRE,
@@ -41,7 +71,9 @@ export const ELEMENT_THEMES: Record<ElementThemeId, ElementTheme> = {
     highlight: "#FF6B6B",
     surface: "#180809",
     deep: "#4A1115",
-    orbs: ["#7F1D1D", "#B91C1C", "#991B1B", "#DC2626", "#F87171", "#9F1239"],
+    // Тёплая семья: бордо, алый, оранжевый, янтарь, роза, маджента.
+    // min ΔE = 19.06 (было 5.44).
+    orbs: ["#7F1D1D", "#DC2626", "#F97316", "#FACC15", "#FB7185", "#C026D3"],
   },
   [EUserElement.WATER]: {
     id: EUserElement.WATER,
@@ -51,7 +83,9 @@ export const ELEMENT_THEMES: Record<ElementThemeId, ElementTheme> = {
     highlight: "#67E8F9",
     surface: "#06141a",
     deep: "#0e3a44",
-    orbs: ["#06B6D4", "#67E8F9", "#22D3EE", "#0891B2", "#0E7490", "#A5F3FC"],
+    // Холодная сине-голубая семья: индиго, синий, небесный, циан, сапфир, лазурный.
+    // min ΔE = 10.77 (было 6.05).
+    orbs: ["#1E40AF", "#2563EB", "#0EA5E9", "#06B6D4", "#0891B2", "#0E7490"],
   },
   [EUserElement.EARTH]: {
     id: EUserElement.EARTH,
@@ -61,7 +95,9 @@ export const ELEMENT_THEMES: Record<ElementThemeId, ElementTheme> = {
     highlight: "#4ADE80",
     surface: "#0b1610",
     deep: "#143322",
-    orbs: ["#1C8C47", "#4ADE80", "#22C55E", "#15803D", "#166534", "#86EFAC"],
+    // Натуральная семья: лесной, зелёный, лайм, олива, янтарь, сиена.
+    // min ΔE = 11.52 (было 4.36).
+    orbs: ["#166534", "#16A34A", "#84CC16", "#65A30D", "#CA8A04", "#A16207"],
   },
   [EUserElement.AIR]: {
     id: EUserElement.AIR,
@@ -71,7 +107,10 @@ export const ELEMENT_THEMES: Record<ElementThemeId, ElementTheme> = {
     highlight: "#C8FFF4",
     surface: "#0c1616",
     deep: "#1a3330",
-    orbs: ["#76E3D6", "#C8FFF4", "#5EEAD4", "#2DD4BF", "#0F766E", "#99F6E4"],
+    // Лёгкая разнородная семья: бирюза, лаванда, небесный, мятный, сирень, лимонный.
+    // Намеренно отодвинуты от WATER — добавлены фиолетовые/жёлтые тона.
+    // min ΔE = 12.76 (было 3.74).
+    orbs: ["#2DD4BF", "#818CF8", "#38BDF8", "#A7F3D0", "#C084FC", "#FDE68A"],
   },
   AVATAR: {
     id: "AVATAR",
@@ -81,7 +120,9 @@ export const ELEMENT_THEMES: Record<ElementThemeId, ElementTheme> = {
     highlight: "#FFFFFF",
     surface: "#121214",
     deep: "#2a2a2e",
-    orbs: ["#F5F5F5", "#FFFFFF", "#EDE4F5", "#C9C9D1", "#B4A8C9", "#8E8E99"],
+    // Драгоценные металлы и самоцветы: золото, серебро, бронза, розовое золото, жемчуг, индиго-сапфир.
+    // min ΔE = 12.69 (было 2.01 — F5F5F5 vs FFFFFF были неотличимы).
+    orbs: ["#FFD700", "#C0C0C0", "#CD7F32", "#B76E79", "#F0E6D2", "#4B0082"],
   },
 }
 

@@ -20,13 +20,14 @@ import {
   type CreateQuestionFormDataWithAnswers,
   type IBodyCreateAnswer,
 } from "@/schemas/create-question"
-import { ANSWER_OPTION_SLOTS, getColor } from "./lib/colors"
+import { ANSWER_OPTION_SLOTS } from "./lib/colors"
 import { Time } from "@/enum/time"
 import { postCreateAnswers } from "@/api/answers"
 import { Points } from "@/enum/points"
 import { postCreateQuestion } from "@/api/questions"
 import { postUploadFileQuestion } from "@/api/upload-file"
 import { DEFAULT_CREATE_QUESTION_BONUSES, questionBonusesToApi } from "@/enum/question-bonus"
+import { ANSWER_ORBS } from "@/constants/palette"
 
 function CreateQuestion({ quizId }: { quizId: string }) {
   const router = useRouter()
@@ -101,6 +102,11 @@ function CreateQuestion({ quizId }: { quizId: string }) {
       setSubmitError("Не удалось сохранить вопрос.")
     }
   })
+
+  function getColor(index: number) {
+    if(index >=0 && index <=5) return "bg-[" + ANSWER_ORBS[index] + "]"
+    return "bg-[#9D4EDD]"
+  }
 
   return (
     <form onSubmit={onSubmit} className="flex w-full flex-col gap-4 py-3">
