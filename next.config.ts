@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   typedRoutes: true,
   poweredByHeader: false,
+  cacheComponents: true,
+  partialPrefetching: true,
   experimental: {
     turbopackRustReactCompiler: true,
   },
