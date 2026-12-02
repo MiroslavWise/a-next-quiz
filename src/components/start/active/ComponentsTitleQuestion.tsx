@@ -183,7 +183,7 @@ function ComponentsTitleQuestion({
             <div className={cn("relative z-1 flex w-full flex-col items-center justify-center gap-2 p-3.5 sm:p-4")}>
               {!!thumbUrl && <ImageThumb thumbUrl={thumbUrl!} titleText={titleText} />}
               <div className="relative flex w-full flex-1 items-center justify-center overflow-hidden px-0.5 py-1">
-                <p className="max-w-[92%] leading-snug font-medium text-balance whitespace-pre-wrap text-white text-base sm:text-lg lg:text-xl lg:leading-normal xl:text-5xl">
+                <p className="max-w-[92%] leading-snug font-medium text-balance whitespace-pre-wrap text-white text-base sm:text-lg md:text-2xl md:leading-snug lg:text-3xl lg:leading-tight xl:text-4xl">
                   {titleText}
                 </p>
               </div>

@@ -100,6 +100,34 @@
   animation: rise-fade 0.5s calc(var(--splash) * 0.07s) both;
 }
 
+@media (min-width: 768px) {
+  .root {
+    --peek: 2.8rem;
+  }
+
+  .stage,
+  .panel {
+    width: min(100%, 34rem);
+  }
+
+  .deck {
+    --card-h: 7rem;
+  }
+
+  .card {
+    height: 7rem;
+  }
+
+  .panel {
+    padding: 1.25rem;
+  }
+
+  .mark {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+}
+
 .track {
   height: 6px;
   overflow: hidden;

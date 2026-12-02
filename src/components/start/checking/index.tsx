@@ -149,7 +149,9 @@ function StatusChecking({ tgId, data, lastByType }: IProps) {
       <div className={PHASE_SHELL_CLASS}>
         <div className="relative flex w-full flex-col items-center gap-3">
           <p className="glass-start-meta">подтверждение участия</p>
-          <TimerSeconds remainingSeconds={remainingSeconds} totalSeconds={CHECKING_WINDOW_SECONDS} />
+          <div className="md:scale-125 md:my-2">
+            <TimerSeconds remainingSeconds={remainingSeconds} totalSeconds={CHECKING_WINDOW_SECONDS} />
+          </div>
           <div className="glass-start-liquid-palette relative isolate flex w-full flex-col rounded-xl text-white">
             <div className="relative flex w-full flex-col gap-3 p-3.5 sm:p-4">
               <h2 className="text-center leading-snug font-bold text-balance text-white text-xl sm:text-2xl xl:text-3xl">
@@ -189,7 +191,7 @@ function StatusChecking({ tgId, data, lastByType }: IProps) {
               <p className="max-w-xs text-sm text-white/50">Список участников пуст.</p>
             </div>
           ) : (
-            <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-3">
+            <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-3 md:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] md:gap-5">
               {gridUsers.map((id) => (
                 <CheckingUserCard key={id} userId={id} viewerTgId={tgId} confirmed={confirmedSet.has(id)} isSelf={id === tgId} />
               ))}

@@ -146,7 +146,7 @@ function AnswerOptionsList({
           {Array.from({ length: 4 }).map((_, i) => (
             <li
               key={i}
-              className="glass-start-slab relative w-full rounded-lg px-3.5 py-3 text-sm font-medium text-transparent opacity-90 sm:px-5 sm:py-3.5 sm:text-base lg:text-lg xl:text-4xl"
+              className="glass-start-slab relative w-full rounded-lg px-3.5 py-3 text-sm font-medium text-transparent opacity-90 sm:px-5 sm:py-3.5 sm:text-base md:text-xl lg:text-2xl xl:text-3xl"
               aria-hidden
             >
               --||--

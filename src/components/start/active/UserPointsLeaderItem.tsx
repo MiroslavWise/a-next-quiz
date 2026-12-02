@@ -133,7 +133,7 @@ function UserPointsLeaderItem({
             element={data?.element}
             isGameAvatar={isGameAvatar}
             photoOverlay="never"
-            className="size-7 text-[0.65rem]"
+            className="size-7 text-[0.65rem] md:size-9 md:text-xs"
             partnerTelegramId={partnerTelegramId}
             partnerColor={pairColor}
           />

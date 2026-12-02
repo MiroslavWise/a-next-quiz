@@ -123,7 +123,7 @@ function DotsQuestionsSection(props: IDotsQuestionsProps) {
 }
 
 function ActiveQuestions({ reportId, tgId, user_id, lastByType, questions, prizes, elementAvatarId }: IProps) {
-  const [showDataPointsLeader, setVisibleDataPointsLeader] = useState(false)
+  const [showDataPointsLeader, setVisibleDataPointsLeader] = useState(true)
 
   const queryClient = useQueryClient()
   const {

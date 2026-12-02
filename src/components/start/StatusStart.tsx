@@ -108,7 +108,7 @@ function StatusStart({ refetch, questionCount, quizName }: StatusStartProps) {
       className={cn(
         styles.root,
         finale && styles.settled,
-        "flex min-h-[calc(100svh-7.5rem)] w-full flex-col items-center justify-between gap-6 px-4 pt-2 pb-8",
+        "flex min-h-[calc(100svh-7.5rem)] w-full flex-col items-center justify-between gap-6 px-4 pt-2 pb-8 md:gap-8 md:px-8 md:pt-4 md:pb-10",
       )}
       style={splashStyle}
     >
@@ -117,13 +117,13 @@ function StatusStart({ refetch, questionCount, quizName }: StatusStartProps) {
       </p>
 
       <div aria-hidden className="flex w-full flex-1 flex-col items-center justify-between gap-6">
-        <header className={cn(styles.header, "flex w-full max-w-82 flex-col items-center gap-2 text-center")}>
+        <header className={cn(styles.header, "flex w-full max-w-82 flex-col items-center gap-2 text-center md:max-w-[32rem]")}>
           {quizTitle ? <p className="glass-start-meta w-full truncate">{quizTitle}</p> : null}
           <div className={styles.captionSlot}>
-            <h2 className={cn(styles.loadLine, "text-xl font-bold tracking-tight text-balance text-white sm:text-2xl")}>
+            <h2 className={cn(styles.loadLine, "text-xl font-bold tracking-tight text-balance text-white sm:text-2xl md:text-3xl")}>
               Собираем колоду
             </h2>
-            <h2 className={cn(styles.finaleLine, "text-xl font-bold tracking-tight text-balance text-white sm:text-2xl")}>
+            <h2 className={cn(styles.finaleLine, "text-xl font-bold tracking-tight text-balance text-white sm:text-2xl md:text-3xl")}>
               Игра начинается
             </h2>
           </div>

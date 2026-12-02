@@ -227,18 +227,18 @@ function StatusWaiting(props: IProps) {
             ) : null}
             {coverUrl ? (
               <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start sm:gap-4">
-                <div className="relative aspect-square w-full max-w-28 shrink-0 overflow-hidden rounded-md border-2 border-black/80 bg-white/6 shadow-[4px_4px_0_0_#0a0c0b] sm:w-28 sm:max-w-none">
-                  <Image src={coverUrl} alt="" fill sizes="7rem" className="object-cover" />
+                <div className="relative aspect-square w-full max-w-28 shrink-0 overflow-hidden rounded-md border-2 border-black/80 bg-white/6 shadow-[4px_4px_0_0_#0a0c0b] sm:w-28 sm:max-w-none md:w-44 md:max-w-44">
+                  <Image src={coverUrl} alt={name ? `Обложка викторины ${name}` : "Обложка викторины"} fill sizes="(max-width: 767px) 7rem, 11rem" className="object-cover" />
                 </div>
                 <div className="min-w-0 flex-1 space-y-1.5 text-center sm:text-left">
                   <h2
-                    className={cn("text-2xl font-bold tracking-tight text-balance sm:text-[1.85rem]", styles.quizTitle)}
+                    className={cn("text-2xl font-bold tracking-tight text-balance sm:text-[1.85rem] md:text-3xl lg:text-4xl", styles.quizTitle)}
                     data-text={name ?? ""}
                   >
                     {name}
                   </h2>
                   {description ? (
-                    <p className="mx-auto max-w-prose text-xs leading-relaxed text-pretty text-white/65 sm:mx-0 sm:text-sm">
+                    <p className="mx-auto max-w-prose text-xs leading-relaxed text-pretty text-white/65 sm:mx-0 sm:text-sm md:text-base lg:text-lg">
                       {description}
                     </p>
                   ) : null}
@@ -247,7 +247,7 @@ function StatusWaiting(props: IProps) {
             ) : (
               <>
                 <h2
-                  className={cn("text-2xl font-bold tracking-tight text-balance sm:text-[1.85rem]", styles.quizTitle)}
+                  className={cn("text-2xl font-bold tracking-tight text-balance sm:text-[1.85rem] md:text-3xl lg:text-4xl", styles.quizTitle)}
                   data-text={name ?? ""}
                 >
                   {name}

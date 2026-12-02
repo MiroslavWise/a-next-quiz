@@ -29,7 +29,7 @@ function TimerSeconds({ remainingSeconds, totalSeconds }: IProps) {
       role="timer"
       aria-live="polite"
       aria-label={`Осталось ${formatCountdown(remainingSeconds)}`}
-      className="relative isolate flex size-28 items-center justify-center sm:size-32"
+      className="relative isolate flex size-28 items-center justify-center sm:size-32 md:size-36 lg:size-40"
       style={{ "--wave-max-scale": maxScale } as CSSProperties}
     >
       <svg viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90" aria-hidden>

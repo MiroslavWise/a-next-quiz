@@ -1,6 +1,6 @@
 "use client"
 
-import { XIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react"
 import { type Dispatch, type SetStateAction, useMemo } from "react"
 
 import UserPointsLeaderItem from "./UserPointsLeaderItem"
@@ -102,17 +102,31 @@ function DataPointsLeader({
   }
 
   return (
-    <div
-      className={cn(
-        "flex flex-col overflow-hidden transition-[opacity,visibility] duration-300 ease-out",
-        // телефон: плавающий оверлей
-        "top-button-fixed fixed right-4 z-115 max-h-[50vh] w-full max-w-72",
-        showDataPointsLeader ? "pointer-events-auto visible opacity-100" : "pointer-events-none invisible opacity-0",
-        // планшет+: колонка 1/3, всегда видна
-        "md:pointer-events-auto md:visible md:static md:top-auto md:right-auto md:z-10 md:mr-4 md:h-full md:max-h-none md:min-h-0 md:w-1/3 md:max-w-none md:shrink-0 md:self-stretch md:pb-4 md:opacity-100",
-      )}
-      role="presentation"
-    >
+    <>
+      <button
+        type="button"
+        onClick={() => setVisibleDataPointsLeader(true)}
+        className={cn(
+          "fixed right-0 z-114 hidden items-center gap-1.5 rounded-l-lg border-2 border-r-0 border-black/80 bg-(--accent-orb) px-2 py-2 text-xs font-bold text-white shadow-[-4px_4px_0_0_#0a0c0b] transition-[opacity,transform] duration-300 ease-out md:flex",
+          "top-20 md:top-24",
+          showDataPointsLeader
+            ? "pointer-events-none translate-x-full opacity-0"
+            : "translate-x-0 opacity-100",
+        )}
+        aria-label="Показать таблицу лидеров"
+      >
+        <ChevronLeftIcon className="size-4" aria-hidden />
+        Таблица
+      </button>
+      <div
+        className={cn(
+          "flex flex-col overflow-hidden transition-[transform,opacity,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
+          "top-button-fixed fixed right-4 z-115 max-h-[50vh] w-full max-w-72",
+          showDataPointsLeader ? "pointer-events-auto visible translate-x-0 opacity-100" : "pointer-events-none invisible translate-x-[calc(100%+1.5rem)] opacity-0",
+          "md:top-24 md:right-4 md:z-115 md:h-[calc(100dvh-10.5rem)] md:max-h-none md:w-[min(34vw,28rem)] md:max-w-none md:pb-4",
+        )}
+        role="presentation"
+      >
       <section
         className="glass-start-liquid-palette flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border-2 border-black/80 p-2 shadow-[6px_6px_0_0_#0a0c0b] md:p-3"
         role="region"
@@ -134,11 +148,17 @@ function DataPointsLeader({
             )}
           </h3>
           <div
-            className={cn("flex w-fit flex-row items-center gap-1 md:hidden", styles.buttonsPointsLeader)}
+            className={cn("flex w-fit flex-row items-center gap-1", styles.buttonsPointsLeader)}
             onClick={(e) => e.stopPropagation()}
           >
-            <button type="button" onClick={handleClose} aria-label="Закрыть таблицу лидеров">
-              <XIcon aria-hidden />
+            <button
+              type="button"
+              onClick={handleClose}
+              className="inline-flex items-center justify-center"
+              aria-label="Скрыть таблицу лидеров"
+            >
+              <ChevronRightIcon className="hidden size-5 md:block" aria-hidden />
+              <XIcon className="size-5 md:hidden" aria-hidden />
             </button>
           </div>
         </header>
@@ -183,7 +203,8 @@ function DataPointsLeader({
           </div>
         </div>
       </section>
-    </div>
+      </div>
+    </>
   )
 }
 
