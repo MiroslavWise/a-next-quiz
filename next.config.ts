@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   images: {
     minimumCacheTTL: 60 * 60 * 24 * 30,
     formats: ["image/avif", "image/webp"],
+    qualities: [75],
     remotePatterns: [
       {
         protocol: "https",
