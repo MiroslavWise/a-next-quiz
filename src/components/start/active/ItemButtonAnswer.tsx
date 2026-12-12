@@ -17,6 +17,7 @@ interface IProps {
   playerInputsLocked: boolean
   answerOptionGlassBase: string
   playerHasSubmittedThisRound: boolean
+  answerColor?: string
   /** Напарник выбрал этот вариант. */
   partnerPicked?: boolean
   pairColor?: string
@@ -36,11 +37,20 @@ function ItemButtonAnswer({
   endTintClass,
   answerOptionGlassBase,
   playerHasSubmittedThisRound,
+  answerColor,
   partnerPicked = false,
   pairColor,
 }: IProps) {
   const showBurst = results && isCorrect && isSelected
   const showPartner = partnerPicked && !!pairColor
+  const answerColorStyle =
+    !results && answerColor
+      ? {
+          borderColor: `color-mix(in srgb, ${answerColor} 80%, white 10%)`,
+          backgroundColor: `color-mix(in srgb, ${answerColor} 22%, #121418)`,
+          boxShadow: `4px 4px 0 0 color-mix(in srgb, ${answerColor} 55%, #0a0c0b 45%)`,
+        }
+      : undefined
 
   return (
     <button
@@ -56,8 +66,12 @@ function ItemButtonAnswer({
       )}
       style={
         showPartner
-          ? { boxShadow: `4px 4px 0 0 color-mix(in srgb, ${pairColor} 70%, #0a0c0b 30%)`, borderColor: pairColor }
-          : undefined
+          ? {
+              ...answerColorStyle,
+              boxShadow: `4px 4px 0 0 color-mix(in srgb, ${pairColor} 70%, #0a0c0b 30%)`,
+              borderColor: pairColor,
+            }
+          : answerColorStyle
       }
       aria-pressed={isSelected}
     >

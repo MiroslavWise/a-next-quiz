@@ -73,6 +73,7 @@ interface IProps {
   /** Вариант напарника, когда оба уже ответили. */
   partnerAnswerId?: string | null
   pairColor?: string
+  isLastQuestionInQuiz?: boolean
 }
 
 function getCountFunction(answersCorrectCounts: IReportQuestionAnswerCounts["responses"], participantsTotal: number) {
@@ -115,6 +116,7 @@ function AnswerOptionsList({
   participantsTotal = 0,
   partnerAnswerId = null,
   pairColor,
+  isLastQuestionInQuiz = false,
 }: {
   activeIndex: number
   audience: AnswersAudience
@@ -135,6 +137,7 @@ function AnswerOptionsList({
   participantsTotal?: number
   partnerAnswerId?: string | null
   pairColor?: string
+  isLastQuestionInQuiz: boolean
 }) {
   const results = phase === "results"
   const [expandedAnswerId, setExpandedAnswerId] = useState<string | null>(null)
@@ -192,6 +195,7 @@ function AnswerOptionsList({
                   playerInputsLocked={playerInputsLocked}
                   answerOptionGlassBase={answerOptionGlassBase}
                   playerHasSubmittedThisRound={playerHasSubmittedThisRound}
+                  answerColor={isLastQuestionInQuiz && !results ? getLeaderAnswerColor(answerIndex) : undefined}
                   partnerPicked={!!partnerAnswerId && partnerAnswerId === answer.id}
                   pairColor={pairColor}
                   endTintClass={playerAnswerEndTintClass(answer.id, isCorrect, selectedAnswerId, userPickWasCorrect)}
@@ -219,6 +223,7 @@ function ComponentsQuestionAnswers({
   participantsTotal = 0,
   partnerAnswerId = null,
   pairColor,
+  isLastQuestionInQuiz = false,
 }: IProps) {
   const { audience, phase, playerCommitted, playerAwaitingRoleGate } = round
 
@@ -265,6 +270,7 @@ function ComponentsQuestionAnswers({
       participantsTotal={participantsTotal}
       partnerAnswerId={audience === "player" ? partnerAnswerId : null}
       pairColor={pairColor}
+      isLastQuestionInQuiz={isLastQuestionInQuiz}
     />
   )
 }

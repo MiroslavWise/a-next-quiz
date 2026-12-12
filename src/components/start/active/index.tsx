@@ -292,6 +292,7 @@ function ActiveQuestions({ reportId, tgId, user_id, lastByType, questions, prize
                   participantsTotal={participantsTotal}
                   partnerAnswerId={isPlayer ? round.partnerAnswerId : null}
                   pairColor={myTeam ? pairColor(myTeam.id) : undefined}
+                  isLastQuestionInQuiz={totalQuestions > 0 && activeIndex === totalQuestions - 1}
                 />
                 {isQuestionEnded ? (
                   <Suspense fallback={<ActiveChartsSkeleton />}>
