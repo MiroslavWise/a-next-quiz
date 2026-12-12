@@ -48,9 +48,9 @@ const SEAL_FILL_MASK =
 
 const DECISIVE_BADGE = {
   Icon: Swords,
-  label: "Решающий · base ×1.5",
-  title: "Решающий раунд: базовые очки вопроса ×1.5",
-  ariaLabel: "Решающий раунд: базовые очки вопроса умножаются на 1.5",
+  label: "Решающий · только скорость",
+  title: "Решающий раунд: база ×1.5 и только очки за скорость. Бонусы и штрафы не действуют.",
+  ariaLabel: "Решающий раунд: база умножается на 1.5, считаются только очки за скорость",
 } as const
 
 const HOT_BADGE = {
@@ -118,7 +118,7 @@ function ComponentsTitleQuestion({
     const array = []
 
     if (isDecisive) array.push(DECISIVE_BADGE)
-    if (isHot) array.push(HOT_BADGE)
+    if (isHot && !isDecisive) array.push(HOT_BADGE)
 
     return array
   }, [isDecisive, isHot])
@@ -207,7 +207,7 @@ function ComponentsTitleQuestion({
           </span>
         ) : null}
         <QuestionElementMark element={element} variant="stamp" part="stamp" resonant={resonant} />
-        {!ended ? (
+        {!ended && !isDecisive ? (
           <QuestionBonuses
             bonuses={bonuses}
             className="absolute z-20"

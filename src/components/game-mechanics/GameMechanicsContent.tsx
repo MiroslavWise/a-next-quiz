@@ -137,7 +137,7 @@ function ElementPitchCard({ card }: { card: GameElementCard }) {
           style={{ backgroundColor: `${accent}22` }}
         >
           <Image src={card.iconSrc} alt="" className="size-8 object-contain" width={32} height={32} />
-        </div>
+      </div>
         <div className="min-w-0 pt-0.5">
           <h4 className="text-base font-bold tracking-tight" style={{ color: accent }}>
             {card.name}
@@ -563,7 +563,7 @@ export default function GameMechanicsContent() {
           <div className="flex flex-col gap-2">
             <StepCard
               step="1"
-              title="Лобби"
+                  title="Лобби"
               description="Подключись по коду или QR. Выбери стихию и при желании собери пару из двух. Ведущий настраивает призы и сам не играет."
             />
             <StepCard
@@ -578,16 +578,16 @@ export default function GameMechanicsContent() {
             />
             <StepCard
               step="4"
-              title="Вопросы"
+                  title="Вопросы"
               description={`Короткая заставка (${START_SPLASH_SECONDS} с), затем вопросы. На каждый можно ответить один раз — пока идёт таймер.`}
-            />
+                />
             <StepCard
               step="5"
-              title="Финиш"
+                  title="Финиш"
               description="Смотри рейтинг, призы и опыт персонажа. Призёрам уходит поздравление в Telegram-бота."
-            />
-          </div>
-        </MechanicsSection>
+                />
+              </div>
+            </MechanicsSection>
 
         <MechanicsSection title="Очки" calm>
           <p>За правильный ответ ты получаешь:</p>
@@ -597,17 +597,17 @@ export default function GameMechanicsContent() {
             <li>бонус серии;</li>
             <li>бонус стихии;</li>
             <li>бонусы пары и вопроса.</li>
-          </ul>
-          <IconNote icon={<Clock className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
+              </ul>
+                <IconNote icon={<Clock className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
             Чем быстрее ответ, тем больше очков. Ответ в первые 3 секунды приносит максимум. К концу таймера остаётся 30% очков за
             скорость.
-          </IconNote>
+                </IconNote>
           <p className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-xs text-white/65">
             Пример: вопрос на 1000 очков → быстрый ответ принесёт около 1000 за скорость, поздний — около 300.
           </p>
           <p className="text-xs text-white/55">
-            Неправильный ответ и пропуск не дают очков за скорость. Некоторые способности и недостатки могут уменьшить итог даже
-            ниже нуля.
+            Неправильный ответ и пропуск не дают очков за скорость. Штрафы могут увести вопрос ниже нуля, но не глубже стоимости
+            этого вопроса. Все бонусы вместе не поднимают вопрос выше 2,5 базы; у аватара потолок 1,5.
           </p>
         </MechanicsSection>
 
@@ -616,12 +616,12 @@ export default function GameMechanicsContent() {
             {GAME_ELEMENT_CARDS.map((card) => (
               <ElementPitchCard key={card.id} card={card} />
             ))}
-          </div>
+              </div>
           <p className="text-xs text-white/55">
             Без стихии остаются скорость, серия и Lucky — опыт персонажа не копится. После подтверждения один случайный игрок
             становится аватаром матча: у него свои правила, бонусы выбранной стихии не действуют.
           </p>
-        </MechanicsSection>
+            </MechanicsSection>
 
         <MechanicsSection title="Способности" calm>
           <p>
@@ -653,14 +653,14 @@ export default function GameMechanicsContent() {
         <MechanicsSection title="Пары" calm>
           <p>
             В лобби двое игроков могут встать в пару. Места, призы и способности остаются личными — общего рейтинга пары нет. Собрать
-            или выйти из пары можно только до старта.
+            или выйти из пары можно только до старта. У того, кто в паре ведёт по счёту, положительные бонусы пары считаются на 75%.
           </p>
           <div className="mt-1 grid grid-cols-1 gap-2 md:grid-cols-2">
-            {TEAM_BONUSES.map((bonus) => (
+                {TEAM_BONUSES.map((bonus) => (
               <GuideTeamBonusCard key={bonus.id} bonus={bonus} />
-            ))}
-          </div>
-        </MechanicsSection>
+                ))}
+              </div>
+            </MechanicsSection>
 
         <MechanicsSection title="Призы и рейтинг" calm>
           <IconNote icon={<Trophy className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
@@ -745,17 +745,16 @@ export default function GameMechanicsContent() {
             </MechanicsSection>
 
             <MechanicsSection title="Мана" calm>
-              <p>
+                <p>
                 Ресурс только на время матча. Старт — <strong className="text-white/85">уровень персонажа стихии × 2</strong> (аватар
                 начинает с 0). Потолок — <strong className="text-white/85">1250 + 10 × уровень</strong>, у аватара всегда{" "}
-                <strong className="text-white/85">1500</strong>. За любой положительный прирост очков мана растёт на{" "}
+                  <strong className="text-white/85">1500</strong>. За любой положительный прирост очков мана растёт на{" "}
                 <strong className="text-white/85">35%</strong>; ошибки и штрафы её не снимают. Остаток маны в конце матча переводится в
                 опыт персонажа один к одному.
               </p>
               <p className="text-xs text-white/55">
-                Стоимость каста: ускорение и щит — 312; ставка и прилив — 437; вор и туман — 500; стихийный слот — 625; ульта — 1125.
-                После каждого успешного каста цена всех следующих способностей растёт на +8% от базы за каждый уже использованный скилл.
-                Дорогие скилы выгоднее брать раньше.
+                Стоимость каста: ускорение и щит — 312; ставка и прилив — 437; вор и туман — 500; стихийный слот — 625; ульта — 1125
+                и не дорожает. После каждого успешного каста, кроме ульты, цена следующих обычных способностей растёт на +8% от базы.
               </p>
               <p className="text-xs text-white/55">
                 «Вор» и «Туман» доступны только вне топ-3 и при 4+ участниках. Цель — случайно среди топ-3, партнёр по паре из целей
@@ -806,8 +805,8 @@ export default function GameMechanicsContent() {
                 следующий дороже предыдущего на 835. После 10 уровня новых способностей нет.
               </p>
               <p className="text-xs text-white/55">
-                За каждый вопрос уровень даёт % от базы: верный — до +14% на 50 уровне, ошибка или пропуск — с шансом 25% до +7%. На 0
-                уровне у выбранной стихии работают только недостатки. Опыт приходит в конце матча и равен итоговым очкам (не ниже нуля):
+                Уровень открывает способности стихии и не даёт отдельный процент к очкам вопроса. На 0 уровне у выбранной стихии
+                работают только недостатки. Опыт приходит в конце матча и равен итоговым очкам (не ниже нуля):
                 1 место +7%, 2 — +5%, 3 — +3%, призовое место ещё +3%. Аватар делит итог на четыре персонажа поровну. Ведущий получает
                 по 35% от среднего результата на каждого персонажа. Без стихии и не аватар — опыт 0.
               </p>
@@ -886,8 +885,10 @@ export default function GameMechanicsContent() {
               </p>
               <p className="text-xs text-white/55">
                 По снимку стихий зала строится лестница редкости: самая частая — без бонуса, реже — +3% / +5% / +8% базы на каждый
-                верный и +1 / +2 / +3 к Lucky. В квизах от 8 вопросов последний раунд — решающий: база ×1.5 (может совпасть с горячим
-                вопросом, где скорость ×1.35 поверх).
+                верный и +1 / +2 / +3 к Lucky. В квизах от 8 вопросов последний раунд — решающий: база ×1.5 и только очки за скорость.
+                Серия, стихии, пары, способности и бонусы вопроса на нём не действуют. Вода на верный ответ получает не меньше +10
+                плоских очков. Первая ошибка земли за матч снимает один шаг серии, а не всю. Усиленный порыв воздуха — исход того же
+                броска, что и обычный.
               </p>
               <div className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-2">
                 {GAME_ELEMENT_CARDS.map((card) => (
@@ -936,13 +937,13 @@ export default function GameMechanicsContent() {
                         !team && !isNegative && "border-(--accent-orb)/35 bg-(--accent-orb)/10",
                       )}
                     >
-                      <span
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold"
-                        style={{ color: team ? "#7dd3fc" : isNegative ? "var(--unfaithful)" : "var(--accent-orb)" }}
-                      >
-                        <QuestionBonusIcon bonus={option.value} className="size-3.5 shrink-0 opacity-90" />
-                        {option.label}
-                      </span>
+                        <span
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold"
+                          style={{ color: team ? "#7dd3fc" : isNegative ? "var(--unfaithful)" : "var(--accent-orb)" }}
+                        >
+                          <QuestionBonusIcon bonus={option.value} className="size-3.5 shrink-0 opacity-90" />
+                          {option.label}
+                        </span>
                       <p className="mt-1 text-xs leading-relaxed text-white/70">{option.detail}</p>
                     </li>
                   )
