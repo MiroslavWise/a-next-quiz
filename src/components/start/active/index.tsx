@@ -203,6 +203,8 @@ function ActiveQuestions({ reportId, tgId, user_id, lastByType, questions, prize
       {(round) => {
         const showStaffFooter = isLeader || (isObserver && collectingAnswers)
         const hasNextQuestion = activeIndex < totalQuestions - 1
+        const isDecisiveQuestion =
+          !!question?.decisive || (totalQuestions >= 2 && activeIndex === totalQuestions - 1)
 
         return (
           <ContextInfoSkill
@@ -240,6 +242,7 @@ function ActiveQuestions({ reportId, tgId, user_id, lastByType, questions, prize
                 <ComponentsTitleQuestion
                   key={questionRoundKey}
                   {...question!}
+                  decisive={isDecisiveQuestion}
                   start={data?.start}
                   time={question?.time ?? 0}
                   reportId={reportId}
@@ -304,7 +307,7 @@ function ActiveQuestions({ reportId, tgId, user_id, lastByType, questions, prize
                     tgId={tgId}
                     activeIndex={activeIndex}
                     questionId={question.id}
-                    decisive={!!question?.decisive}
+                    decisive={isDecisiveQuestion}
                   />
                 ) : null}
                 <div className={showStaffFooter ? "spacer-bottom-next" : "spacer-bottom-game"} aria-hidden />
