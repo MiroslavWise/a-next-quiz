@@ -10,7 +10,7 @@ import type { IDotsQuestionsProps } from "./DotsQuestions"
 const DotsQuestions = lazy(() => import("./DotsQuestions"))
 const ActiveCharts = memo(lazy(() => import("./ActiveCharts")))
 import ComponentsTitleQuestion from "./ComponentsTitleQuestion"
-import { PairMateCard } from "./PairMateCard"
+// import { PairMateCard } from "./PairMateCard"
 const DataPointsLeader = lazy(() => import("./DataPointsLeader"))
 const LuckyBonusFloat = lazy(() => import("./LuckyBonusFloat"))
 import type { IComponentWithRankProps } from "./ComponentWithRank"
@@ -228,7 +228,7 @@ function ActiveQuestions({ reportId, tgId, user_id, lastByType, questions, prize
                     onOpenDataPoints={() => setVisibleDataPointsLeader(true)}
                   />
                 ) : null}
-                {isPlayer ? (
+                {/* {isPlayer ? (
                   <PairMateCard
                     reportId={reportId}
                     tgId={tgId}
@@ -236,7 +236,7 @@ function ActiveQuestions({ reportId, tgId, user_id, lastByType, questions, prize
                     activeIndex={activeIndex}
                     isQuestionEnded={isQuestionEnded}
                   />
-                ) : null}
+                ) : null} */}
                 <ComponentsTitleQuestion
                   key={questionRoundKey}
                   {...question!}
