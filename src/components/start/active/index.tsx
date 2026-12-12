@@ -299,7 +299,13 @@ function ActiveQuestions({ reportId, tgId, user_id, lastByType, questions, prize
                   <PlayerResultsSection reportId={reportId} tgId={tgId} activeIndex={activeIndex} />
                 ) : null}
                 {isPlayer && collectingAnswers && question?.id ? (
-                  <GameSkills reportId={reportId} tgId={tgId} activeIndex={activeIndex} questionId={question.id} />
+                  <GameSkills
+                    reportId={reportId}
+                    tgId={tgId}
+                    activeIndex={activeIndex}
+                    questionId={question.id}
+                    decisive={!!question?.decisive}
+                  />
                 ) : null}
                 <div className={showStaffFooter ? "spacer-bottom-next" : "spacer-bottom-game"} aria-hidden />
               </div>

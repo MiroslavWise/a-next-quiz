@@ -25,6 +25,7 @@ interface GameSkillsProps {
   tgId: number
   activeIndex: number
   questionId: string
+  decisive?: boolean
 }
 
 function manaFillRatio(mana: number | undefined, cost: number | undefined) {
@@ -32,7 +33,7 @@ function manaFillRatio(mana: number | undefined, cost: number | undefined) {
   return Math.max(0, Math.min(1, (mana ?? 0) / cost))
 }
 
-function GameSkills({ reportId, tgId, activeIndex, questionId }: GameSkillsProps) {
+function GameSkills({ reportId, tgId, activeIndex, questionId, decisive = false }: GameSkillsProps) {
   const { open, value: selectedSkillId, hasAnswered, lastAnswerIsRight, hasNextQuestion } = useContextInfoSkill()
   const queryKey = ["my-skills", reportId, activeIndex] as const
   const activationPending = useIsMutating({ mutationKey: ["activate-report-skill", reportId, questionId] }) > 0
@@ -57,6 +58,22 @@ function GameSkills({ reportId, tgId, activeIndex, questionId }: GameSkillsProps
   const manaMax = skillsQuery.data?.mana_max ?? 0
   const activeSkillId = skillsQuery.data?.active_skill
   const questionOccupied = !!activeSkillId
+
+  if (decisive) {
+    return (
+      <section
+        className="game-slab flex min-h-10 items-center justify-center rounded-lg px-3 py-2 text-center"
+        aria-label="Решающий раунд: только бонус за скорость"
+      >
+        <p className="text-[0.72rem] font-bold leading-snug text-(--accent-orb)">
+          Решающий раунд · только speed ×1.5
+          <span className="mt-0.5 block text-[0.65rem] font-medium text-white/65">
+            Бонусы, стихи и активные скилы отключены
+          </span>
+        </p>
+      </section>
+    )
+  }
 
   return (
     <section className="flex min-h-10 items-center justify-center gap-2" aria-label="Одноразовые способности">
