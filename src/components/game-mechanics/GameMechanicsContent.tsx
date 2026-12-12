@@ -1,8 +1,9 @@
 import type { CSSProperties, PropsWithChildren, ReactNode } from "react"
 import Image from "next/image"
-import { Brain, Clock, Crown, Gift, ListChecks, Sparkles, Target, Trophy, Users, Zap } from "lucide-react"
+import { Brain, Clock, Gift, ListChecks, Sparkles, Target, Trophy, Users, Zap } from "lucide-react"
 
 import AppPageHeaders from "@/components/common/AppPageHeaders"
+import Button from "@/components/ui/button"
 
 import { ELEMENTAL_SKILLS, GAME_SKILLS, ULTIMATE_SKILLS, type GameSkillDefinition } from "@/enum/game-skill"
 import { ElementAbilityEffectList } from "@/components/elements/ElementAbilityEffectList"
@@ -44,16 +45,45 @@ import { MatchTitleMark } from "@/components/report/MatchTitleChip"
 import { MATCH_TITLE_CATALOG } from "@/content/match-titles"
 import { TEAM_BONUSES, type TeamBonusDefinition } from "@/lib/game-team-bonuses"
 
-function MechanicsSection({ title, children }: PropsWithChildren<{ title: string }>) {
+const ELEMENT_PITCH: Record<string, { headline: string; body: string }> = {
+  FIRE: {
+    headline: "Рискуй ради быстрых очков",
+    body: "Сильнее всего награждает быстрые правильные ответы, но может сжечь серию.",
+  },
+  WATER: {
+    headline: "Играй стабильно",
+    body: "Получай бонус от правильных ответов других игроков и мягче переживай ошибки.",
+  },
+  EARTH: {
+    headline: "Строй длинную серию",
+    body: "Чем дольше отвечаешь правильно, тем сильнее становишься.",
+  },
+  AIR: {
+    headline: "Доверься удаче",
+    body: "Получай случайные усиления, но будь готов к неожиданным штрафам.",
+  },
+}
+
+function MechanicsSection({
+  title,
+  children,
+  id,
+  calm,
+}: PropsWithChildren<{ title: string; id?: string; calm?: boolean }>) {
   return (
-    <section className="game-liquid flex min-w-0 flex-col gap-3 rounded-lg p-3.5 sm:p-4">
+    <section
+      id={id}
+      className={cn(
+        "flex min-w-0 flex-col gap-3 rounded-lg p-3.5 sm:p-4",
+        calm ? "border border-white/10 bg-white/[0.03]" : "game-liquid",
+      )}
+    >
       <h3 className="text-base font-bold tracking-tight text-white">{title}</h3>
       <div className="flex min-w-0 flex-col gap-2 text-sm leading-relaxed text-white/70">{children}</div>
     </section>
   )
 }
 
-/** Иконка + текст: весь текст в одном блоке, иначе flex разложит <strong> и фрагменты по горизонтали. */
 function IconNote({ icon, children, className }: PropsWithChildren<{ icon: ReactNode; className?: string }>) {
   return (
     <p className={cn("flex min-w-0 items-start gap-2", className)}>
@@ -63,12 +93,12 @@ function IconNote({ icon, children, className }: PropsWithChildren<{ icon: React
   )
 }
 
-function PhaseCard({ phase, title, description }: { phase: string; title: string; description: string }) {
+function StepCard({ step, title, description }: { step: string; title: string; description: string }) {
   return (
-    <div className="game-slab rounded-lg p-3 sm:p-3.5">
+    <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3 sm:p-3.5">
       <div className="mb-1 flex min-w-0 flex-wrap items-center gap-2">
-        <span className="shrink-0 rounded-md border-2 border-black/70 bg-(--accent-orb)/15 px-2 py-0.5 font-mono text-[0.65rem] font-bold tracking-wider text-(--accent-orb) uppercase shadow-[2px_2px_0_0_#0a0c0b]">
-          {phase}
+        <span className="shrink-0 rounded-md bg-(--accent-orb)/15 px-2 py-0.5 font-mono text-[0.65rem] font-bold tracking-wider text-(--accent-orb) uppercase">
+          {step}
         </span>
         <span className="min-w-0 text-sm font-bold text-white">{title}</span>
       </div>
@@ -77,44 +107,124 @@ function PhaseCard({ phase, title, description }: { phase: string; title: string
   )
 }
 
-function TeamBonusMechanicsCard({ bonus }: { bonus: TeamBonusDefinition }) {
+function HeroPillar({ title, body }: { title: string; body: string }) {
   return (
-    <article className="game-slab flex min-w-0 flex-col rounded-lg p-3 sm:p-3.5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-        <h4 className="text-sm font-bold text-white">{bonus.title}</h4>
-        <code className="rounded-md border-2 border-black/70 bg-black/35 px-1.5 py-0.5 text-[0.6rem] tracking-wide text-white/50 shadow-[1px_1px_0_0_#0a0c0b]">
-          {bonus.id}
-        </code>
-      </div>
-      <p className="mt-0.5 text-xs font-medium text-(--accent-orb)">{bonus.short}</p>
-      <p className="mt-2 text-xs leading-relaxed text-white/70">{bonus.detail}</p>
+    <article className="rounded-lg border border-white/10 bg-white/[0.03] p-3.5 sm:p-4">
+      <h4 className="text-sm font-bold text-white">{title}</h4>
+      <p className="mt-1.5 text-xs leading-relaxed text-white/65">{body}</p>
     </article>
   )
 }
 
-function SkillMechanicsCard({ skill }: { skill: GameSkillDefinition }) {
+function ElementPitchCard({ card }: { card: GameElementCard }) {
+  const pitch = ELEMENT_PITCH[card.id]
+  if (!pitch) return null
+  const accent = card.accentColor
+
   return (
-    <article className="game-slab flex min-w-0 flex-col rounded-lg p-3 sm:p-3.5">
+    <article
+      className="relative flex min-w-0 flex-col overflow-hidden rounded-lg border-2 bg-white/[0.03] p-4"
+      style={{ borderColor: `${accent}88` }}
+    >
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 opacity-60"
+        style={{ background: `linear-gradient(180deg, ${accent}22 0%, transparent 100%)` }}
+        aria-hidden
+      />
+      <div className="relative flex items-start gap-3">
+        <div
+          className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-black/50 p-2"
+          style={{ backgroundColor: `${accent}22` }}
+        >
+          <Image src={card.iconSrc} alt="" className="size-8 object-contain" width={32} height={32} />
+        </div>
+        <div className="min-w-0 pt-0.5">
+          <h4 className="text-base font-bold tracking-tight" style={{ color: accent }}>
+            {card.name}
+          </h4>
+          <p className="mt-0.5 text-sm font-semibold text-white/90">{pitch.headline}</p>
+          <p className="mt-1.5 text-xs leading-relaxed text-white/65">{pitch.body}</p>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function skillCodeLabel(skillId: string): string | null {
+  if (skillId.startsWith("ELEM_") || skillId.startsWith("ULT_")) return null
+  return skillId
+}
+
+function GuideSkillCard({ skill }: { skill: GameSkillDefinition }) {
+  const code = skillCodeLabel(skill.id)
+
+  return (
+    <details className="group rounded-lg border border-white/10 bg-white/[0.03] open:bg-white/[0.05]">
+      <summary className="flex cursor-pointer list-none items-start gap-3 p-3 sm:p-3.5 [&::-webkit-details-marker]:hidden">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-(--accent-orb)/15 text-(--accent-orb)">
+          <GameSkillIcon skillId={skill.id} className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <h4 className="text-sm font-bold text-white">{skill.title}</h4>
+            {code ? <span className="text-[0.6rem] tracking-wide text-white/40 uppercase">{code}</span> : null}
+          </div>
+          <p className="mt-0.5 text-xs leading-relaxed text-white/65">{skill.short}</p>
+        </div>
+      </summary>
+      <div className="border-t border-white/10 px-3 pb-3 sm:px-3.5 sm:pb-3.5">
+        <p className="pt-2.5 text-xs leading-relaxed text-white/70">{skill.detail}</p>
+        {skill.condition ? <p className="mt-2 text-xs leading-relaxed text-white/50">{skill.condition}</p> : null}
+      </div>
+    </details>
+  )
+}
+
+function GuideTeamBonusCard({ bonus }: { bonus: TeamBonusDefinition }) {
+  const isCushion = bonus.id === "team_split"
+
+  return (
+    <article className="rounded-lg border border-white/10 bg-white/[0.03] p-3 sm:p-3.5">
+      <h4 className="text-sm font-bold text-white">{bonus.title}</h4>
+      {isCushion ? (
+        <p className="mt-1.5 text-xs leading-relaxed text-white/70">
+          Если из пары правильно ответил только один игрок, часть его награды получает партнёр. Так пара может поддерживать друг друга
+          даже при разных результатах.
+        </p>
+      ) : (
+        <p className="mt-1.5 text-xs leading-relaxed text-white/70">{bonus.short}</p>
+      )}
+    </article>
+  )
+}
+
+function DeepSkillCard({ skill }: { skill: GameSkillDefinition }) {
+  return (
+    <article className="rounded-lg border border-white/10 bg-white/[0.03] p-3 sm:p-3.5">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border-2 border-black/80 bg-(--accent-orb)/15 text-(--accent-orb) shadow-[3px_3px_0_0_#0a0c0b]">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-(--accent-orb)/15 text-(--accent-orb)">
           <GameSkillIcon skillId={skill.id} className="size-5" />
         </span>
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <h4 className="text-sm font-bold text-white">{skill.title}</h4>
-            <code className="rounded-md border-2 border-black/70 bg-black/35 px-1.5 py-0.5 text-[0.6rem] tracking-wide text-white/50 shadow-[1px_1px_0_0_#0a0c0b]">
-              {skill.id}
-            </code>
+            <span className="text-[0.6rem] tracking-wide text-white/40 uppercase">{skill.id}</span>
           </div>
           <p className="mt-0.5 text-xs font-medium text-(--accent-orb)">{skill.short}</p>
         </div>
       </div>
       <p className="mt-3 text-xs leading-relaxed text-white/70">{skill.detail}</p>
-      {skill.condition ? (
-        <p className="mt-2 rounded-lg border-2 border-black/70 bg-black/30 px-3 py-2 text-xs leading-relaxed text-white/60 shadow-[2px_2px_0_0_#0a0c0b]">
-          {skill.condition}
-        </p>
-      ) : null}
+      {skill.condition ? <p className="mt-2 text-xs leading-relaxed text-white/50">{skill.condition}</p> : null}
+    </article>
+  )
+}
+
+function DeepTeamBonusCard({ bonus }: { bonus: TeamBonusDefinition }) {
+  return (
+    <article className="rounded-lg border border-white/10 bg-white/[0.03] p-3 sm:p-3.5">
+      <h4 className="text-sm font-bold text-white">{bonus.title}</h4>
+      <p className="mt-0.5 text-xs font-medium text-(--accent-orb)">{bonus.short}</p>
+      <p className="mt-2 text-xs leading-relaxed text-white/70">{bonus.detail}</p>
     </article>
   )
 }
@@ -130,10 +240,10 @@ function ResonanceList() {
         return (
           <li
             key={skill.id}
-            className="game-slab flex min-w-0 items-start gap-3 rounded-lg border-2 p-3"
-            style={{ borderColor: `${accent}88` }}
+            className="flex min-w-0 items-start gap-3 rounded-lg border p-3"
+            style={{ borderColor: `${accent}88`, backgroundColor: `${accent}0d` }}
           >
-            <span className="relative flex size-10 shrink-0 items-center justify-center rounded-lg border-2 border-black/80 bg-(--accent-orb)/15 text-(--accent-orb) shadow-[3px_3px_0_0_#0a0c0b]">
+            <span className="relative flex size-10 shrink-0 items-center justify-center rounded-lg bg-(--accent-orb)/15 text-(--accent-orb)">
               <GameSkillIcon skillId={skill.id} className="size-5" />
               <Image
                 src={getResonanceIconSrc(resonance.element)}
@@ -175,14 +285,14 @@ function StreakTierCard({
   badgeClass: string
 }) {
   return (
-    <li className={cn("rounded-lg border-2 border-black/70 px-4 py-3 shadow-[3px_3px_0_0_#0a0c0b]", containerClass)}>
+    <li className={cn("rounded-lg border border-black/50 px-4 py-3", containerClass)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className={cn("text-xs font-bold tracking-[0.16em] uppercase", titleClass)}>{title}</span>
             <span
               className={cn(
-                "inline-flex items-center rounded-md border-2 border-black/70 px-2 py-0.5 text-[0.65rem] font-bold tracking-[0.14em] shadow-[1px_1px_0_0_#0a0c0b]",
+                "inline-flex items-center rounded-md border border-black/50 px-2 py-0.5 text-[0.65rem] font-bold tracking-[0.14em]",
                 badgeClass,
               )}
             >
@@ -207,7 +317,7 @@ function QuestionBonusTimingGroup({
   bonuses: readonly QuestionBonus[]
 }) {
   return (
-    <div className="game-slab min-w-0 rounded-lg px-4 py-3">
+    <div className="min-w-0 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3">
       <p className="text-sm font-bold text-white/90">{title}</p>
       <p className="mt-1 text-xs leading-relaxed text-white/60">{description}</p>
       <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -219,13 +329,12 @@ function QuestionBonusTimingGroup({
             <li
               key={bonus}
               className={cn(
-                "inline-flex items-center gap-1 rounded-md border-2 border-black/70 px-2 py-0.5 text-[0.65rem] font-bold shadow-[1px_1px_0_0_#0a0c0b]",
+                "inline-flex items-center gap-1 rounded-md border border-black/50 px-2 py-0.5 text-[0.65rem] font-bold",
                 team && "bg-[#07141c] text-sky-50",
                 negative && "bg-[#1a1012] text-rose-50",
                 !team && !negative && "bg-[#121418] text-(--accent-orb)",
               )}
             >
-
               <QuestionBonusIcon bonus={bonus} className="size-3 shrink-0 opacity-90" />
               {getQuestionBonusLabel(bonus)}
             </li>
@@ -238,13 +347,13 @@ function QuestionBonusTimingGroup({
 
 function AllElementsBoostTable() {
   return (
-    <div className="game-slab min-w-0 overflow-x-auto rounded-lg">
+    <div className="min-w-0 overflow-x-auto rounded-lg border border-white/10 bg-white/[0.03]">
       <table className="w-full min-w-136 border-collapse text-left text-xs">
         <thead>
-          <tr className="border-b border-black/50 text-[0.65rem] tracking-[0.12em] text-white/50 uppercase">
+          <tr className="border-b border-white/10 text-[0.65rem] tracking-[0.12em] text-white/50 uppercase">
             <th className="px-3 py-2.5 font-bold">Стихия</th>
             <th className="px-3 py-2.5 font-bold">Обычно</th>
-            <th className="px-3 py-2.5 font-bold">С ALL_ELEMENTS_BOOST</th>
+            <th className="px-3 py-2.5 font-bold">С усилением всех стихий</th>
           </tr>
         </thead>
         <tbody>
@@ -263,9 +372,7 @@ function AllElementsBoostTable() {
         </tbody>
       </table>
       <p className="border-t border-white/10 px-3 py-2 text-[0.68rem] leading-relaxed text-white/55">
-        Эффекты в API — те же id (<code className="text-[0.65rem]">fire_speed</code>, <code className="text-[0.65rem]">earth_patience</code>
-        , <code className="text-[0.65rem]">air_gust_double</code> и т.д.), меняются только числа. Аватар игры и игроки без стихии — без
-        изменений.
+        Меняются только числа бонусов. Аватар игры и игроки без стихии не затрагиваются.
       </p>
     </div>
   )
@@ -273,10 +380,10 @@ function AllElementsBoostTable() {
 
 function ProgressiveBonusTable() {
   return (
-    <div className="game-slab min-w-0 overflow-x-auto rounded-lg">
+    <div className="min-w-0 overflow-x-auto rounded-lg border border-white/10 bg-white/[0.03]">
       <table className="w-full min-w-64 border-collapse text-left text-xs">
         <thead>
-          <tr className="border-b border-black/50 text-[0.65rem] tracking-[0.12em] text-white/50 uppercase">
+          <tr className="border-b border-white/10 text-[0.65rem] tracking-[0.12em] text-white/50 uppercase">
             <th className="px-3 py-2.5 font-bold">Место в очереди верных</th>
             <th className="px-3 py-2.5 font-bold">Бонус</th>
           </tr>
@@ -291,10 +398,8 @@ function ProgressiveBonusTable() {
         </tbody>
       </table>
       <p className="border-t border-white/10 px-3 py-2 text-[0.68rem] leading-relaxed text-white/55">
-        Далее +2% за каждого следующего верного (7-й → +15%, 8-й → +17% …). Очередь:{" "}
-        <code className="text-[0.65rem]">priorCorrect + 1</code> — неверные ответы до вас не сдвигают место. Процент считается от speed, серии и
-        плоских бонусов стихии до шансовых недостатков; метка стихии вопроса и бонус уровня идут после. Только верный ответ; effect id:{" "}
-        <code className="text-[0.65rem]">q_progressive_bonus</code>.
+        Далее +2% за каждого следующего верного (7-й → +15%, 8-й → +17% …). Неверные ответы до вас не сдвигают место. Только верный
+        ответ.
       </p>
     </div>
   )
@@ -302,13 +407,13 @@ function ProgressiveBonusTable() {
 
 function SequentialOrderBonusTable() {
   return (
-    <div className="game-slab min-w-0 overflow-x-auto rounded-lg">
+    <div className="min-w-0 overflow-x-auto rounded-lg border border-white/10 bg-white/[0.03]">
       <table className="w-full min-w-80 border-collapse text-left text-xs">
         <thead>
-          <tr className="border-b border-black/50 text-[0.65rem] tracking-[0.12em] text-white/50 uppercase">
+          <tr className="border-b border-white/10 text-[0.65rem] tracking-[0.12em] text-white/50 uppercase">
             <th className="px-3 py-2.5 font-bold">Место среди верных</th>
-            <th className="px-3 py-2.5 font-bold">% от base</th>
-            <th className="px-3 py-2.5 font-bold">Очки (base 1000)</th>
+            <th className="px-3 py-2.5 font-bold">% от базы</th>
+            <th className="px-3 py-2.5 font-bold">Очки (база 1000)</th>
           </tr>
         </thead>
         <tbody>
@@ -336,10 +441,8 @@ function SequentialOrderBonusTable() {
         </tbody>
       </table>
       <p className="border-t border-white/10 px-3 py-2 text-[0.68rem] leading-relaxed text-white/55">
-        Пример при <strong className="font-medium text-white/75">N = 10</strong> игроков. Формула для i-го верного:{" "}
-        <code className="text-[0.65rem]">−N + 2N·(i−1)/(N−1)</code> % от base. Шаг между местами —{" "}
-        <code className="text-[0.65rem]">2N/(N−1)</code> %. Штраф не глубже −15% base даже в большом зале. Только верный ответ; effect id:{" "}
-        <code className="text-[0.65rem]">q_sequential_order_bonus</code>.
+        Пример при <strong className="font-medium text-white/75">N = 10</strong> игроков. Первый верный получает штраф, последний —
+        максимум. Штраф не глубже −15% базы даже в большом зале. Только верный ответ.
       </p>
     </div>
   )
@@ -347,7 +450,7 @@ function SequentialOrderBonusTable() {
 
 function CharacterLadder({ title, lines }: { title: string; lines: string[] }) {
   return (
-    <article className="game-slab rounded-lg p-3 sm:p-3.5">
+    <article className="rounded-lg border border-white/10 bg-white/[0.03] p-3 sm:p-3.5">
       <h4 className="text-sm font-bold text-white">{title}</h4>
       <ul className="mt-2 space-y-1 text-xs leading-relaxed text-white/70">
         {lines.map((line) => (
@@ -365,13 +468,12 @@ function ElementMechanicsCard({ card }: { card: GameElementCard }) {
   return (
     <article
       className={cn(
-        "game-slab relative flex min-w-0 flex-col overflow-hidden rounded-lg p-4",
+        "relative flex min-w-0 flex-col overflow-hidden rounded-lg border-2 bg-white/[0.03] p-4",
         card.wide ? "md:p-5" : "h-full",
       )}
       style={
         {
           borderColor: isAvatar ? "color-mix(in srgb, white 35%, #0a0c0b)" : `${accent}88`,
-          boxShadow: "4px 4px 0 0 #0a0c0b",
           "--element-accent": accent,
         } as CSSProperties
       }
@@ -388,7 +490,7 @@ function ElementMechanicsCard({ card }: { card: GameElementCard }) {
 
       <div className="relative flex min-w-0 items-start gap-3">
         <div
-          className="flex size-14 shrink-0 items-center justify-center rounded-lg border-2 border-black/80 p-2 shadow-[3px_3px_0_0_#0a0c0b]"
+          className="flex size-14 shrink-0 items-center justify-center rounded-lg border border-black/50 p-2"
           style={isAvatar ? { backgroundColor: "rgb(255 255 255 / 0.1)" } : { backgroundColor: `${accent}22` }}
         >
           <Image src={card.iconSrc} alt="" className="size-10 object-contain" width={40} height={40} />
@@ -399,7 +501,7 @@ function ElementMechanicsCard({ card }: { card: GameElementCard }) {
               {card.name}
             </h4>
             <span
-              className="inline-flex rounded-md border-2 border-black/70 px-2 py-0.5 text-[0.6rem] font-bold tracking-[0.12em] uppercase shadow-[1px_1px_0_0_#0a0c0b]"
+              className="inline-flex rounded-md border border-black/50 px-2 py-0.5 text-[0.6rem] font-bold tracking-[0.12em] uppercase"
               style={{
                 color: isAvatar ? "rgb(255 255 255 / 0.85)" : accent,
                 backgroundColor: isAvatar ? "rgb(255 255 255 / 0.08)" : `${accent}18`,
@@ -414,7 +516,7 @@ function ElementMechanicsCard({ card }: { card: GameElementCard }) {
       </div>
 
       <blockquote
-        className="relative mt-3 rounded-lg border-2 border-black/70 px-3 py-2.5 text-xs leading-relaxed text-white/75 italic shadow-[2px_2px_0_0_#0a0c0b]"
+        className="relative mt-3 rounded-lg border border-black/40 px-3 py-2.5 text-xs leading-relaxed text-white/75 italic"
         style={{
           backgroundColor: isAvatar ? "rgb(255 255 255 / 0.05)" : `${accent}12`,
         }}
@@ -434,224 +536,280 @@ export default function GameMechanicsContent() {
   return (
     <div className="flex w-full min-w-0 flex-col">
       <AppPageHeaders
-        title="Механика игры"
-        description="Как проходит викторина, очки и бонусы"
-        toolbarTitle="Правила и бонусы"
+        title="Механика QAND"
+        description="Отвечай быстро, собирай серию, выбирай стихию и обгоняй соперников"
+        toolbarTitle="Правила"
         accent="four"
         backTo="/"
         backAriaLabel="На главную"
         toolbarClassName="mb-4"
       />
 
-      <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
-            <MechanicsSection title="Как проходит игра">
-              <p>
-                Ведущий создаёт сессию отчёта по квизу и делится кодом подключения. Участники входят в лобби, затем игра проходит через
-                несколько фаз — от ожидания до финальной таблицы.
-              </p>
-              <div className="mt-2 flex flex-col gap-2">
-                <PhaseCard
-                  phase="WAITING"
-                  title="Лобби"
-                  description="Участники подключаются по коду или QR, выбирают стихию и могут собрать пару из двух. Ведущий настраивает призовые места и сам в список игроков не входит. После старта состав пары заморожен."
-                />
-                <PhaseCard
-                  phase="CHECKING"
-                  title={`Подтверждение участия (${CHECKING_WINDOW_SECONDS} с)`}
-                  description={`Ведущий запускает игру — открывается окно «Участвую» на ${CHECKING_WINDOW_SECONDS} секунд. Не подтвердившие удаляются из игры. Наблюдатели подтверждать не должны.`}
-                />
-                <PhaseCard
-                  phase="START"
-                  title={`Экран старта (${START_SPLASH_SECONDS} с)`}
-                  description="Короткая заставка: сборка колоды перед первым вопросом."
-                />
-                <PhaseCard
-                  phase="GAME"
-                  title="Вопросы"
-                  description="У каждого вопроса свой таймер и базовые очки. На активный вопрос можно ответить один раз. Ведущий переключает вопросы; по таймеру вопрос закрывается автоматически."
-                />
-                <PhaseCard
-                  phase="END"
-                  title="Финиш"
-                  description={`Показывается итоговая таблица и подиум. Сервер выбирает случайного призёра среди игроков вне настроенных призовых мест, ответивших верно минимум на ${RANDOM_PRIZE_MIN_CORRECT_PERCENT}% вопросов; всем призёрам уходит поздравление в Telegram-бота.`}
-                />
-              </div>
-            </MechanicsSection>
+      <div className="flex min-w-0 flex-col gap-8 sm:gap-10">
+        <section className="flex min-w-0 flex-col gap-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <HeroPillar title="1. Отвечай" body="У каждого вопроса есть таймер. Чем быстрее правильный ответ, тем больше очков." />
+            <HeroPillar title="2. Усиливайся" body="Выбирай стихию, открывай способности и используй их один раз за матч." />
+            <HeroPillar title="3. Побеждай" body="Занимай призовое место или попади в случайный дополнительный розыгрыш." />
+          </div>
+          <div>
+            <Button asChild variant="outline" size="sm">
+              <a href="#deep-rules">Посмотреть подробные правила</a>
+            </Button>
+          </div>
+        </section>
 
-            <MechanicsSection title="Роли в игре">
-              <ul className="space-y-1.5 *:indent-3">
-                <li>
-                  <strong className="text-white">Участник</strong> — в списке <code className="text-xs">users</code>, отвечает на
-                  вопросы, получает очки и бонусы.
+        <MechanicsSection title="Как проходит матч" calm>
+          <div className="flex flex-col gap-2">
+            <StepCard
+              step="1"
+              title="Лобби"
+              description="Подключись по коду или QR. Выбери стихию и при желании собери пару из двух. Ведущий настраивает призы и сам не играет."
+            />
+            <StepCard
+              step="2"
+              title={`Подтверждение (${CHECKING_WINDOW_SECONDS} с)`}
+              description={`Нажми «Участвую» за ${CHECKING_WINDOW_SECONDS} секунд. Не подтвердившие выбывают. Наблюдатель может смотреть игру, но не отвечает на вопросы.`}
+            />
+            <StepCard
+              step="3"
+              title="Выбор стихии и пары"
+              description="Стихия и состав пары фиксируются к старту. После старта пару уже не собрать и не распустить."
+            />
+            <StepCard
+              step="4"
+              title="Вопросы"
+              description={`Короткая заставка (${START_SPLASH_SECONDS} с), затем вопросы. На каждый можно ответить один раз — пока идёт таймер.`}
+            />
+            <StepCard
+              step="5"
+              title="Финиш"
+              description="Смотри рейтинг, призы и опыт персонажа. Призёрам уходит поздравление в Telegram-бота."
+            />
+          </div>
+        </MechanicsSection>
+
+        <MechanicsSection title="Очки" calm>
+          <p>За правильный ответ ты получаешь:</p>
+          <ul className="list-disc space-y-1 pl-5 text-white/70">
+            <li>очки за правильность;</li>
+            <li>очки за скорость;</li>
+            <li>бонус серии;</li>
+            <li>бонус стихии;</li>
+            <li>бонусы пары и вопроса.</li>
+          </ul>
+          <IconNote icon={<Clock className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
+            Чем быстрее ответ, тем больше очков. Ответ в первые 3 секунды приносит максимум. К концу таймера остаётся 30% очков за
+            скорость.
+          </IconNote>
+          <p className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-xs text-white/65">
+            Пример: вопрос на 1000 очков → быстрый ответ принесёт около 1000 за скорость, поздний — около 300.
+          </p>
+          <p className="text-xs text-white/55">
+            Неправильный ответ и пропуск не дают очков за скорость. Некоторые способности и недостатки могут уменьшить итог даже
+            ниже нуля.
+          </p>
+        </MechanicsSection>
+
+        <MechanicsSection title="Выбор стихии" calm>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {GAME_ELEMENT_CARDS.map((card) => (
+              <ElementPitchCard key={card.id} card={card} />
+            ))}
+          </div>
+          <p className="text-xs text-white/55">
+            Без стихии остаются скорость, серия и Lucky — опыт персонажа не копится. После подтверждения один случайный игрок
+            становится аватаром матча: у него свои правила, бонусы выбранной стихии не действуют.
+          </p>
+        </MechanicsSection>
+
+        <MechanicsSection title="Способности" calm>
+          <p>
+            Каждую способность можно использовать один раз за матч, а на одном вопросе — только одну. Нажми на карточку, чтобы
+            увидеть подробности.
+          </p>
+          <p className="text-sm font-semibold text-white/85">Общие способности</p>
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
+            {GAME_SKILLS.map((skill) => (
+              <GuideSkillCard key={skill.id} skill={skill} />
+            ))}
+          </div>
+          <p className="mt-2 text-sm font-semibold text-white/85">Способность стихии</p>
+          <p className="text-xs text-white/55">Открывается с третьего вопроса. Один раз за матч. Аватар и игрок без стихии слот не получают.</p>
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+            {ELEMENTAL_SKILLS.map((skill) => (
+              <GuideSkillCard key={skill.id} skill={skill} />
+            ))}
+          </div>
+          <p className="mt-2 text-sm font-semibold text-white/85">Ультимативная способность</p>
+          <p className="text-xs text-white/55">Открывается на 10 уровне стихии. Один раз за матч. Аватар ульту стихии не получает.</p>
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+            {ULTIMATE_SKILLS.map((skill) => (
+              <GuideSkillCard key={skill.id} skill={skill} />
+            ))}
+          </div>
+        </MechanicsSection>
+
+        <MechanicsSection title="Пары" calm>
+          <p>
+            В лобби двое игроков могут встать в пару. Места, призы и способности остаются личными — общего рейтинга пары нет. Собрать
+            или выйти из пары можно только до старта.
+          </p>
+          <div className="mt-1 grid grid-cols-1 gap-2 md:grid-cols-2">
+            {TEAM_BONUSES.map((bonus) => (
+              <GuideTeamBonusCard key={bonus.id} bonus={bonus} />
+            ))}
+          </div>
+        </MechanicsSection>
+
+        <MechanicsSection title="Призы и рейтинг" calm>
+          <IconNote icon={<Trophy className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
+            Призовые места задаёт ведущий в лобби. Рейтинг строится по сумме всех очков за матч.
+          </IconNote>
+          <IconNote icon={<Gift className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
+            <strong className="text-white">Дополнительный приз.</strong> После игры случайно выбирается ещё один победитель среди
+            игроков, которые не заняли основные призовые места и правильно ответили минимум на {RANDOM_PRIZE_MIN_CORRECT_PERCENT}%
+            закрытых вопросов.
+          </IconNote>
+          <p className="text-xs text-white/55">Пропуск считается неправильным ответом.</p>
+          <p className="text-xs text-white/55">
+            При равных очках выше тот, у кого больше верных, меньше пропусков, быстрее сумма верных ответов.
+          </p>
+        </MechanicsSection>
+
+        <details
+          id="deep-rules"
+          className="group scroll-mt-6 rounded-lg border border-white/15 bg-white/[0.02] open:bg-white/[0.04]"
+        >
+          <summary className="cursor-pointer list-none px-3.5 py-4 sm:px-4 [&::-webkit-details-marker]:hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold tracking-tight text-white">Подробности для тех, кто хочет разобраться глубже</h3>
+                <p className="mt-1 text-xs text-white/50">Формулы, лестницы уровней, мана, бонусы вопроса и достижения</p>
+              </div>
+              <span className="text-xs font-medium text-(--accent-orb) group-open:hidden">Раскрыть</span>
+              <span className="hidden text-xs font-medium text-(--accent-orb) group-open:inline">Свернуть</span>
+            </div>
+          </summary>
+
+          <div className="flex min-w-0 flex-col gap-6 border-t border-white/10 px-3.5 pt-4 pb-4 sm:gap-8 sm:px-4 sm:pb-5">
+            <MechanicsSection title="Скорость и серия" calm>
+              <IconNote icon={<Clock className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
+                Базовая стоимость вопроса делится на очки за правильность и за скорость. В первые 3 секунды — 100% части за скорость,
+                затем плавное падение до 30% к концу таймера.
+              </IconNote>
+              <IconNote icon={<Brain className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
+                Серия считается по завершённым вопросам: каждый верный ответ увеличивает её, ошибка или пропуск сбрасывает в 0.
+                Исключения — Щит, ульты «Феникс» и «Гранит», «Защитный прилив» воды, а также некоторые недостатки на верном ответе
+                (серия не растёт и не сбрасывается, бонус всё равно от текущей длины).
+              </IconNote>
+              <IconNote icon={<Zap className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
+                Со 2-го подряд верного к очкам добавляется процент: +{STREAK_BONUS_STEP_PERCENT}%, затем +10%, +15% и так далее —
+                шаг {STREAK_BONUS_STEP_PERCENT}%, максимум <strong className="text-white">{STREAK_BONUS_MAX_PERCENT}%</strong>.
+                Пример: при 5 верных подряд — +{streakBonusPercent(5)}%; при 8 и более — потолок {STREAK_BONUS_MAX_PERCENT}%.
+              </IconNote>
+              <ul className="mt-1 flex flex-col gap-2">
+                <li className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold tracking-[0.16em] text-white/60 uppercase">Warm-up</span>
+                    <span className="inline-flex items-center rounded-md border border-black/50 bg-white/8 px-2 py-0.5 text-[0.65rem] font-bold tracking-[0.14em] text-white/75">
+                      START
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-white/65">0 ответов или 1 верный — без бонуса за серию</p>
                 </li>
-                <li>
-                  <strong className="text-white">Ведущий</strong> — создатель сессии: запускает игру, переключает вопросы, не играет
-                  сам.
-                </li>
-                <li>
-                  <strong className="text-white">Наблюдатель</strong> — в <code className="text-xs">observers</code>, смотрит игру без
-                  права отвечать (ответ даст 403).
-                </li>
-                <li>
-                  <strong className="text-white">Админ / менеджер</strong> — может перевести себя в наблюдатели, смотреть статистику
-                  ответов и очки всех игроков.
-                </li>
+                {[...STREAK_TIER_DEFINITIONS].reverse().map((tier) => (
+                  <StreakTierCard
+                    key={tier.title}
+                    title={tier.title}
+                    badgeText={tier.badgeText}
+                    rangeLabel={tier.rangeLabel}
+                    bonusPercent={streakBonusPercent(tier.minStreak)}
+                    containerClass={tier.containerClass}
+                    titleClass={tier.titleClass}
+                    badgeClass={tier.badgeClass}
+                  />
+                ))}
               </ul>
             </MechanicsSection>
 
-            <MechanicsSection title="Очки и рейтинг">
-              <div className="flex flex-col gap-2">
-                <IconNote icon={<Clock className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
-                  У вопроса есть базовая стоимость (<code className="text-xs">base points</code>). За верный ответ в первые 3 секунды
-                  начисляется 100% speed-части, затем квадратичное падение до 30% к концу таймера. Неверный ответ и пропуск speed-очков не
-                  дают.
-                </IconNote>
-                <IconNote icon={<Trophy className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
-                  Рейтинг строится по итоговой сумме speed-очков, серии, стихий, бонусов вопроса, способностей и бонусов пары. При равенстве выше тот, у
-                  кого меньше{" "}
-                  <code className="text-xs">telegram_id</code>. Итоговая сумма (<code className="text-xs">total_points</code>) и очки за
-                  отдельный вопрос могут уйти <strong className="text-white">ниже нуля</strong> — отрицательные эффекты недостатков стихий (ожог, водоворот, обвал,
-                  сквозняк и разлом) и
-                  т.д.) суммируются без нижнего предела.
-                </IconNote>
-                <IconNote icon={<Target className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
-                  В блоке «Ваш рейтинг» показывается место, серия верных ответов и сколько очков не хватает до участника выше (
-                  <code className="text-xs">points_to_prev</code>). Для топ-3 — отдельные мотивационные сообщения. Разбивка по эффектам — в{" "}
-                  <code className="text-xs">element_effects</code> и <code className="text-xs">team_effects</code> (сразу после ответа и в финальной статистике).
-                </IconNote>
-                <IconNote icon={<Crown className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
-                  Призовые места задаёт ведущий в лобби. Игрок на призовом месте видит бейдж «Призовое место»; список призёров обновляется
-                  после завершения игры. Дополнительно сервер выбирает одного случайного призёра среди участников вне заданных мест — но
-                  только среди тех, кто ответил верно на{" "}
-                  <strong className="text-white">{RANDOM_PRIZE_MIN_CORRECT_PERCENT}% закрытых вопросов и больше</strong>. Доля считается
-                  по закрытым вопросам, пропуск равен неверному ответу, ровно {RANDOM_PRIZE_MIN_CORRECT_PERCENT}% проходят. Если подходящих
-                  игроков нет, случайный приз не разыгрывается.
-                </IconNote>
-              </div>
+            <MechanicsSection title={`Lucky +${LUCKY_BONUS_PERCENT}%`} calm>
+              <IconNote icon={<Sparkles className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
+                После закрытия вопроса среди верно ответивших вне топ-N (N = максимум из 3 и четверти участников) разыгрывается один
+                бонус +{LUCKY_BONUS_PERCENT}% от базовых очков. Для 4–11 участников N = 3, для 16 — топ-4, для 24 — топ-6.
+              </IconNote>
+              <p className="text-xs text-white/55">
+                Бонус вопроса «Усиленный Lucky» добавляет ещё +5% базы. У воздуха с 3 уровня Lucky 24%, с 8 — 28%. Редкая стихия матча
+                даёт +2% победителю Lucky.
+              </p>
             </MechanicsSection>
 
-            <MechanicsSection title="Пары">
+            <MechanicsSection title="Мана" calm>
               <p>
-                В лобби двое игроков могут встать в пару. Карточки стоят рядом и делят одну обводку — не цвет стихии. Своя пара подсвечена ярче:
-                нажатие на свою карточку, партнёра или бейдж «пара» открывает бонусы. Места, призы и способности остаются личными. Общего рейтинга пары нет.
+                Ресурс только на время матча. Старт — <strong className="text-white/85">уровень персонажа стихии × 2</strong> (аватар
+                начинает с 0). Потолок — <strong className="text-white/85">1250 + 10 × уровень</strong>, у аватара всегда{" "}
+                <strong className="text-white/85">1500</strong>. За любой положительный прирост очков мана растёт на{" "}
+                <strong className="text-white/85">35%</strong>; ошибки и штрафы её не снимают. Остаток маны в конце матча переводится в
+                опыт персонажа один к одному.
               </p>
               <p className="text-xs text-white/55">
-                Собрать, принять и выйти можно только в <code className="text-[0.65rem]">WAITING</code>. Вор и Туман не выбирают партнёра целью.
-                Сначала считается личный итог вопроса, потом бонусы пары. Пропуск для котла — то же, что неверный ответ. На отдельном вопросе можно включить «Связку», «Разрыв» или «Эхо» — они действуют только на пару.
+                Стоимость каста: ускорение и щит — 312; ставка и прилив — 437; вор и туман — 500; стихийный слот — 625; ульта — 1125.
+                После каждого успешного каста цена всех следующих способностей растёт на +8% от базы за каждый уже использованный скилл.
+                Дорогие скилы выгоднее брать раньше.
               </p>
-              <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">
-                {TEAM_BONUSES.map((bonus) => (
-                  <TeamBonusMechanicsCard key={bonus.id} bonus={bonus} />
-                ))}
-              </div>
+              <p className="text-xs text-white/55">
+                «Вор» и «Туман» доступны только вне топ-3 и при 4+ участниках. Цель — случайно среди топ-3, партнёр по паре из целей
+                вычёркивается. Щит блокирует Вора, но не Туман. «Ставка» удваивает стихию, серию, бонусы вопроса, парные эффекты и Lucky —
+                очки за скорость не меняются.
+              </p>
             </MechanicsSection>
 
-            <MechanicsSection title="Одноразовые способности">
-              <p>
-                У каждого участника шесть общих способностей. Каждую можно использовать один раз за матч, а на одном вопросе разрешена
-                только одна способность. Иконка открывает описание; применение нужно отдельно подтвердить кнопкой «Активировать». У
-                игрока со стихией есть четвёртый слот своей стихии (с третьего вопроса) и ульта этой стихии: она видна всегда, но
-                нажимается только с 10 уровня персонажа.
-              </p>
-              <p className="text-xs text-white/55">
-                Способность можно активировать, пока вопрос находится в статусе <code className="text-xs">GAME</code>. Щит, ускорение,
-                инферно и вихрь — только после верного ответа; ставка и твердыня — после любого уже отправленного; водный рывок — после
-                ошибки или пропуска. Активная способность отмечается на панели, использованная остаётся видимой, но повторно недоступна.
-              </p>
-              <div className="mt-2 flex min-w-0 flex-col gap-2 game-slab rounded-lg px-4 py-3 text-xs leading-relaxed text-white/65">
-                <p>
-                  <strong className="text-white">Мана:</strong> ресурс только на время матча (не пишется в профиль). Старт —{" "}
-                  <strong className="text-white/85">уровень персонажа стихии ? 2</strong> (аватар матча начинает с 0). Потолок —{" "}
-                  <strong className="text-white/85">1250 + 10 ? уровень</strong>, у аватара всегда{" "}
-                  <strong className="text-white/85">1500</strong>. За любой положительный прирост очков мана растёт на{" "}
-                  <strong className="text-white/85">35%</strong>; ошибки и штрафы её не снимают.
-                </p>
-                <p>
-                  <strong className="text-white">Стоимость каста:</strong> ускорение и щит — 312; ставка и прилив — 437; вор и туман —
-                  500; стихийный слот — 625; ульта — 1125. После каждого успешного каста цена{" "}
-                  <strong className="text-white/85">всех следующих</strong> способностей растёт на{" "}
-                  <strong className="text-white/85">+8% от базы</strong> за каждый уже использованный скилл (линейно: ×1.08, ×1.16…).
-                  Поэтому дорогие скилы выгоднее брать раньше.
-                </p>
-                <p>
-                  На панели слева — колба запаса (нажатие открывает краткую справку). Заливка на иконке показывает, хватает ли маны на этот
-                  скилл. Без маны активация недоступна, даже если способность ещё не использована.
-                </p>
-              </div>
-              <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-3">
+            <MechanicsSection title="Способности — полный список" calm>
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
                 {GAME_SKILLS.map((skill) => (
-                  <SkillMechanicsCard key={skill.id} skill={skill} />
+                  <DeepSkillCard key={skill.id} skill={skill} />
                 ))}
               </div>
-              <p className="mt-3 text-sm font-semibold text-white/85">Стихийный слот</p>
-              <p className="text-xs text-white/55">
-                Только своя стихия, один раз за матч. До третьего вопроса кнопка закрыта. Аватар и игрок без стихии слот не получают.
-              </p>
-              <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">
+              <p className="mt-2 text-sm font-semibold text-white/85">Стихийный слот</p>
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                 {ELEMENTAL_SKILLS.map((skill) => (
-                  <SkillMechanicsCard key={skill.id} skill={skill} />
+                  <DeepSkillCard key={skill.id} skill={skill} />
                 ))}
               </div>
-              <p className="mt-3 text-sm font-semibold text-white/85">Ульты 10 уровня</p>
-              <p className="text-xs text-white/55">
-                Одна на стихию, один раз за матч и не вместе с другой способностью на том же вопросе. Аватар игры ульту стихии не получает.
-                Ниже 10 уровня кнопка на панели есть, но закрыта.
-              </p>
-              <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">
+              <p className="mt-2 text-sm font-semibold text-white/85">Ульты 10 уровня</p>
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                 {ULTIMATE_SKILLS.map((skill) => (
-                  <SkillMechanicsCard key={skill.id} skill={skill} />
+                  <DeepSkillCard key={skill.id} skill={skill} />
                 ))}
-              </div>
-              <div className="mt-2 flex min-w-0 flex-col gap-2 game-slab rounded-lg px-4 py-3 text-xs leading-relaxed text-white/65">
-                <p>
-                  <strong className="text-white">Соревновательные (PvP):</strong> «Вор» и «Туман» доступны только игрокам{" "}
-                  <strong className="text-white/85">вне топ-3</strong> и при <strong className="text-white/85">4+</strong>{" "}
-                  участниках. Цель выбирается случайно среди топ-3, партнёр по паре из целей вычёркивается. «Вор» крадёт очки (щит цели блокирует кражу, суммарно не больше 8% base,
-                  общий счёт матча цели не ниже нуля — даже если за этот вопрос она получила 0), «Туман» гасит стихию цели на вопрос — аватар не затрагивается, и{" "}
-                  <strong className="text-white/85">щит от тумана не спасает</strong>. Если цель уже ответила, её ответ
-                  пересчитывается без стихии.
-                </p>
-                <p>
-                  <strong className="text-white">Усиления:</strong> «Ставка» на следующем вопросе удваивает стихию, серию, бонусы
-                  вопроса, парные эффекты и Lucky. Очки за скорость не меняются. «Ускорение» оставляет верный и один ложный вариант.
-                  «Прилив» начисляется в конце вопроса по итоговому числу верно ответивших. Персональные эффекты способностей не
-                  рассылаются через Socket.IO — результат приходит в <code className="text-[0.65rem]">skill_effects</code>.
-                </p>
               </div>
             </MechanicsSection>
 
-            <MechanicsSection title="Резонансы">
+            <MechanicsSection title="Резонансы" calm>
               <p>
-                Если способность совпадает со стихией игрока, она получает дополнительный эффект — резонанс. На панели способностей такая
-                иконка отмечена значком стихии. Под туманом стихия гаснет, и резонанс не срабатывает.
+                Если способность совпадает со стихией игрока, она получает дополнительный эффект. Под туманом стихия гаснет, и
+                резонанс не срабатывает.
               </p>
               <ResonanceList />
             </MechanicsSection>
 
-            <MechanicsSection title="Персонажи">
+            <MechanicsSection title="Пары — проценты" calm>
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                {TEAM_BONUSES.map((bonus) => (
+                  <DeepTeamBonusCard key={bonus.id} bonus={bonus} />
+                ))}
+              </div>
+            </MechanicsSection>
+
+            <MechanicsSection title="Персонажи и уровни" calm>
               <p>
-                У профиля четыре персонажа — по одному на стихию. Очки и уровень у каждого свои. Имя можно сменить на странице персонажа, очки
-                от этого не меняются. На главной видны четыре уровня, карточка открывает лестницу способностей.
+                У профиля четыре персонажа — по одному на стихию. Уровень от 0 до 50: первые два по 4 000 очков, дальше каждый
+                следующий дороже предыдущего на 835. После 10 уровня новых способностей нет.
               </p>
               <p className="text-xs text-white/55">
-                Уровень считается по накопленным очкам, от 0 до 50, и в базу отдельно не пишется. Первые два уровня стоят по 4 000 очков.
-                Дальше каждый следующий уровень дороже предыдущего на 835: с 2 на 3 нужно 4 835, с 9 на 10 — 10 680. После 10 уровня новых
-                способностей нет, растёт только число — до 50. За каждый вопрос уровень даёт % от base: верный — до +14% на 50 уровне (на 0 —
-                0%), ошибка или пропуск — с шансом 25% до +7% на 50 уровне. Нужны выбранная стихия в снимке матча и уровень выше нуля. Пепел
-                этот бонус не гасит: он привязан к персонажу на старте, поэтому остаётся у аватара и когда боевую стихию на вопросе гасят туман
-                или бонус вопроса.
-              </p>
-              <p className="text-xs text-white/55">
-                Опыт приходит один раз в конце матча и равен итоговым очкам за игру, но не ниже нуля. 1 место добавляет 7%, 2 место — 5%, 3
-                место — 3%. Призовое место, включая случайный приз, добавляет ещё 3%: множители перемножаются. Аватар делит итог на четыре
-                персонажа поровну, без надбавки за место и приз. Ведущий получает на каждого из четырёх персонажей по 35% от среднего
-                результата участников. Нет стихии и вы не аватар — опыт 0. Наблюдатель и тот, кого убрали из игры до финиша, опыт не получают.
-                Стихия и уровень на матч фиксируются в момент старта: смена в профиле посреди игры подействует со следующей.
-              </p>
-              <p className="text-xs text-white/55">
-                На 0 уровне у выбранной стихии работают только недостатки. Speed, обычная серия и Lucky остаются. У каждой способности на
-                карточке стихии указано, с какого уровня она открывается; следующие уровни усиливают бонусы и смягчают недостатки. При выборе
-                стихии в профиле закрытые способности показываются серыми.
+                За каждый вопрос уровень даёт % от базы: верный — до +14% на 50 уровне, ошибка или пропуск — с шансом 25% до +7%. На 0
+                уровне у выбранной стихии работают только недостатки. Опыт приходит в конце матча и равен итоговым очкам (не ниже нуля):
+                1 место +7%, 2 — +5%, 3 — +3%, призовое место ещё +3%. Аватар делит итог на четыре персонажа поровну. Ведущий получает
+                по 35% от среднего результата на каждого персонажа. Без стихии и не аватар — опыт 0.
               </p>
               <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">
                 <CharacterLadder
@@ -694,11 +852,11 @@ export default function GameMechanicsContent() {
                     "2 — терпение, последний верный в первые 80% таймера +17%",
                     "3 — монолит каждые 3 верных",
                     "4 — потолок серии 48%",
-                    "5 — терпение +20% (тот же time-gate)",
+                    "5 — терпение +20% (тот же порог по таймеру)",
                     "6 — обвал −13%",
                     "7 — монолит каждые 2 верных",
                     "8 — обвал реже, 14%",
-                    "9 — терпение +23% (тот же time-gate)",
+                    "9 — терпение +23% (тот же порог по таймеру)",
                     "10 — ульта «Гранит»",
                   ]}
                 />
@@ -721,158 +879,45 @@ export default function GameMechanicsContent() {
               </div>
             </MechanicsSection>
 
-            <MechanicsSection title="Стихии и аватар игры">
+            <MechanicsSection title="Стихии, аватар, редкость" calm>
               <p>
-                В лобби до старта раунда можно выбрать стихию — она указывает, какой персонаж копит опыт и какие бонусы могут включиться. Без
-                выбора (<code className="text-xs">element = null</code>) действует только базовая механика: speed, streak и Lucky, опыт
-                персонажа не копится.
+                Если у вопроса стоит метка стихии, верный ответ той же стихии даёт +7% базы. Аватар и игрок без стихии метку не
+                получают. Туман и «первый теряет стихию» метку гасят.
               </p>
               <p className="text-xs text-white/55">
-                После подтверждения участия сервер случайно назначает <strong className="text-white/90">аватара игры</strong> (
-                <code className="text-xs">element_avatar_id</code>). Если вы — аватар, ваша стихия не применяется — только правила аватара.
-                Неверный ответ и пропуск (не ответил до закрытия вопроса) для стихий и штрафов — одно и то же.
+                По снимку стихий зала строится лестница редкости: самая частая — без бонуса, реже — +3% / +5% / +8% базы на каждый
+                верный и +1 / +2 / +3 к Lucky. В квизах от 8 вопросов последний раунд — решающий: база ×1.5 (может совпасть с горячим
+                вопросом, где скорость ×1.35 поверх).
               </p>
-              <p className="text-xs text-white/55">
-                Если у вопроса стоит метка стихии, верный ответ игрока той же стихии даёт +7% base («Своя стихия»). Аватар и игрок без стихии метку не
-                получают, <code className="text-[0.65rem]">ALL_ELEMENTS_BOOST</code> это число не меняет. Туман и «первый теряет стихию» метку гасят.
-              </p>
-              <p className="text-xs text-white/55">
-                «Искра» (огонь) и «Первенство» (аватар) начисляются{" "}
-                <strong className="text-white/85">первому верно ответившему</strong> на вопросе — неверные ответы других игроков до вас
-                не мешают. Это не путать с бонусом вопроса «Первый теряет стихию»: там считается самый первый клик, даже если ответ
-                неверный.
-              </p>
-              <p className="text-xs text-white/55">
-                Бонус вопроса <code className="text-[0.65rem]">ALL_ELEMENTS_BOOST</code> усиливает огонь, воду, землю и воздух на одном
-                раунде (подробная таблица — в разделе «Бонусы вопроса»). Аватар и игроки без стихии не затрагиваются.
-              </p>
-
-              <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-2">
                 {GAME_ELEMENT_CARDS.map((card) => (
                   <ElementMechanicsCard key={card.id} card={card} />
                 ))}
               </div>
-
               <div className="mt-3">
                 <ElementMechanicsCard card={GAME_AVATAR_CARD} />
               </div>
-              <p className="mt-3 text-xs text-white/55">
-                По снимку стихий зала строится лестница редкости: самая частая — без бонуса, реже —{" "}
-                <strong className="text-white/85">+3% / +5% / +8%</strong> base на каждый верный и{" "}
-                <strong className="text-white/85">+1 / +2 / +3</strong> к Lucky. В эффектах —{" "}
-                <code className="text-[0.65rem]">element_rarity</code>, в матче — чип «Редкость». Аватар и игроки без стихии не
-                участвуют.
-              </p>
-              <p className="mt-2 text-xs text-white/55">
-                В квизах от 8 вопросов последний раунд — <strong className="text-white/85">решающий</strong> (
-                <code className="text-[0.65rem]">decisive</code>): base ×1.5. Может совпасть с горячим вопросом (speed ×1.35 поверх).
-              </p>
-              <p className="mt-2 text-xs text-white/55">
-                Остаток маны в конце матча переводится в опыт персонажа <strong className="text-white/85">1:1</strong>.
-              </p>
-              <p className="mt-2 text-xs text-white/55">
-                При равных очках место решается так: больше верных → меньше пропусков → быстрее сумма верных ответов → меньший telegram id.
-              </p>
             </MechanicsSection>
 
-            <MechanicsSection title="Серия верных ответов (стрик)">
+            <MechanicsSection title="Бонусы вопроса" calm>
               <p>
-                <Brain className="mr-1.5 inline size-4 align-text-bottom text-(--accent-orb)" aria-hidden />
-                Серия считается по завершённым вопросам: каждый верный ответ увеличивает streak, неверный ответ или пропуск сбрасывает в 0.
-                Исключения — «Защита», ульты «Феникс» и «Гранит», «Защитный прилив» воды, а также «Ожог», «Обвал», «Сквозняк» и «Разлом» на
-                верном ответе (серия не растёт и не сбрасывается в 0 — остаётся прежней; бонус серии всё равно начисляется от текущей длины,
-                без шага +1). У земли и воздуха своя серия открывается с 1 уровня
-                персонажа; до этого у всех обычные +5% за шаг и потолок 35%. «Защитный прилив» появляется с 3 уровня: ошибка снимает один шаг,
-                если верно ответило больше половины зала. С 7 уровня воды в половине таких случаев серия не уменьшается. В интерфейсе
-                отображается визуальный ранг — те же названия и цвета, что в игре:
-              </p>
-              <ul className="mt-3 flex flex-col gap-2">
-                <li className="game-slab rounded-lg px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold tracking-[0.16em] text-white/60 uppercase">Warm-up</span>
-                    <span className="inline-flex items-center rounded-md border-2 border-black/70 bg-white/8 px-2 py-0.5 text-[0.65rem] font-bold tracking-[0.14em] text-white/75 shadow-[1px_1px_0_0_#0a0c0b]">
-                      START
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-white/65">0 ответов или 1 верный — без бонуса за серию</p>
-                </li>
-                {[...STREAK_TIER_DEFINITIONS].reverse().map((tier) => (
-                  <StreakTierCard
-                    key={tier.title}
-                    title={tier.title}
-                    badgeText={tier.badgeText}
-                    rangeLabel={tier.rangeLabel}
-                    bonusPercent={streakBonusPercent(tier.minStreak)}
-                    containerClass={tier.containerClass}
-                    titleClass={tier.titleClass}
-                    badgeClass={tier.badgeClass}
-                  />
-                ))}
-              </ul>
-            </MechanicsSection>
-
-            <MechanicsSection title="Бонус за серию">
-              <div className="game-slab flex min-w-0 flex-col gap-2 rounded-lg p-4">
-                <IconNote icon={<Zap className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
-                  Начиная со 2-го подряд верного ответа к очкам вопроса добавляется процент: +{STREAK_BONUS_STEP_PERCENT}%, затем +10%, +15%
-                  и так далее — шаг {STREAK_BONUS_STEP_PERCENT}%, максимум{" "}
-                  <strong className="text-white">{STREAK_BONUS_MAX_PERCENT}%</strong>.
-                </IconNote>
-                <p>
-                  Бонус серии считается как процент от очков текущего ответа и уже входит в итог. После ответа он виден в разбивке{" "}
-                  <code className="text-xs">element_effects</code> (id <code className="text-xs">streak_bonus</code>) — в блоке рейтинга и в
-                  финальной статистике.
-                </p>
-                <p className="text-xs text-white/55">
-                  Пример: при 5 верных подряд — +{streakBonusPercent(5)}% к очкам текущего ответа; при 8 и более — потолок{" "}
-                  {STREAK_BONUS_MAX_PERCENT}%
-                </p>
-              </div>
-            </MechanicsSection>
-
-            <MechanicsSection title={`Случайный бонус +${LUCKY_BONUS_PERCENT}%`}>
-              <div className="game-slab min-w-0 rounded-lg border-2 border-dashed border-black/80 p-4">
-                <IconNote className="text-white/90" icon={<Sparkles className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
-                  После закрытия вопроса среди игроков с <strong className="font-semibold">верным ответом</strong>, которые{" "}
-                  <strong className="font-semibold">вне топ-N</strong> (
-                  <code className="text-[0.65rem]">N = max(3, floor(участников / 4))</code>), разыгрывается один случайный бонус —{" "}
-                  <strong className="text-(--accent-orb)">+{LUCKY_BONUS_PERCENT}%</strong> от базовых очков вопроса (округление вниз).
-                </IconNote>
-                <p className="mt-2 text-sm text-white/80">
-                  Победителю после закрытия вопроса показывается блок «Повезло!» в рейтинге; всем в комнате — всплывающая карточка по
-                  событию <code className="text-[0.65rem]">lucky-bonus</code>. Очки уже включены в сумму ответа.
-                </p>
-                <p className="mt-2 text-xs text-white/55">
-                  На вопросе с бонусом <code className="text-[0.65rem]">LUCKY_PLUS</code> к базовому проценту Lucky добавляется ещё{" "}
-                  <strong className="text-white/85">+5%</strong> base: обычно 17% вместо 12%, у аватара 23% вместо 18%. У воздуха 24%
-                  вместо 12% открываются с 3 уровня персонажа, 28% — с 8; до этого Lucky обычный. С бонусом вопроса это 29% и 33%.
-                </p>
-                <p className="mt-2 text-xs text-white/55">
-                  Для 4–11 участников N = 3, для 16 — топ-4, для 24 — топ-6. Редкая стихия матча даёт +2% к проценту Lucky победителю.
-                </p>
-              </div>
-            </MechanicsSection>
-
-            <MechanicsSection title="Бонусы вопроса">
-              <p>
-                При создании или редактировании квиза ведущий может назначить дополнительные правила на конкретный вопрос. Можно выбрать
-                несколько бонусов сразу или оставить вопрос без них — тогда действуют только базовые механики (стихии, серия и Lucky).
-                В игре активные бонусы показываются на карточке вопроса — иконка и полное описание правила.
+                Ведущий может назначить дополнительные правила на конкретный вопрос. В игре активные бонусы показываются на карточке
+                вопроса.
               </p>
               <div className="mt-2 grid grid-cols-1 gap-2 lg:grid-cols-2">
                 <QuestionBonusTimingGroup
-                  title="При закрытии вопроса (END)"
-                  description="Дописываются в element_effects после END и видны в my-rank / my-score. LUCKY_PLUS усиливает розыгрыш Lucky."
+                  title="При закрытии вопроса"
+                  description="Дописываются после закрытия. «Усиленный Lucky» усиливает розыгрыш Lucky."
                   bonuses={QUESTION_BONUSES_AT_END}
                 />
                 <QuestionBonusTimingGroup
                   title="При ответе или пропуске"
-                  description="Влияют на начисление сразу. REVERSE_SCORING и ALL_ELEMENTS_BOOST не отменяют стихии — добавляют поправку или меняют числа."
+                  description="Влияют на начисление сразу. Не отменяют стихии — добавляют поправку или меняют числа."
                   bonuses={QUESTION_BONUSES_ON_ANSWER}
                 />
                 <QuestionBonusTimingGroup
                   title="Только для пары"
-                  description="Считаются при закрытии вопроса после подушки и серии пары. Строка попадает в team_effects. Игроку без пары бонус ничего не меняет."
+                  description="Считаются после подушки и серии пары. Игроку без пары ничего не меняют."
                   bonuses={QUESTION_BONUSES_FOR_TEAMS}
                 />
               </div>
@@ -885,92 +930,46 @@ export default function GameMechanicsContent() {
                     <li
                       key={option.value}
                       className={cn(
-                        "rounded-lg border-2 border-black/70 px-4 py-3 shadow-[3px_3px_0_0_#0a0c0b]",
+                        "rounded-lg border px-4 py-3",
                         team && "border-sky-300/40 bg-sky-400/10",
                         isNegative && "border-(--unfaithful)/35 bg-(--unfaithful)/8",
                         !team && !isNegative && "border-(--accent-orb)/35 bg-(--accent-orb)/10",
                       )}
                     >
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                        <span
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold"
-                          style={{ color: team ? "#7dd3fc" : isNegative ? "var(--unfaithful)" : "var(--accent-orb)" }}
-                        >
-                          <QuestionBonusIcon bonus={option.value} className="size-3.5 shrink-0 opacity-90" />
-                          {option.label}
-                        </span>
-                        <code className="text-[0.65rem] tracking-wide text-white/45 uppercase">{option.value}</code>
-                      </div>
+                      <span
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold"
+                        style={{ color: team ? "#7dd3fc" : isNegative ? "var(--unfaithful)" : "var(--accent-orb)" }}
+                      >
+                        <QuestionBonusIcon bonus={option.value} className="size-3.5 shrink-0 opacity-90" />
+                        {option.label}
+                      </span>
                       <p className="mt-1 text-xs leading-relaxed text-white/70">{option.detail}</p>
                     </li>
                   )
                 })}
               </ul>
               <div className="mt-4 flex min-w-0 flex-col gap-2">
-                <p className="text-sm font-semibold text-white/85">ALL_ELEMENTS_BOOST — усиленные стихии</p>
+                <p className="text-sm font-semibold text-white/85">Усиление всех стихий</p>
                 <AllElementsBoostTable />
               </div>
               <div className="mt-4 flex min-w-0 flex-col gap-2">
-                <p className="text-sm font-semibold text-white/85">PROGRESSIVE_BONUS — нарастающий бонус верным</p>
+                <p className="text-sm font-semibold text-white/85">Нарастающий бонус верным</p>
                 <ProgressiveBonusTable />
               </div>
               <div className="mt-4 flex min-w-0 flex-col gap-2">
-                <p className="text-sm font-semibold text-white/85">SEQUENTIAL_ORDER_BONUS — порядок верных (N игроков)</p>
+                <p className="text-sm font-semibold text-white/85">Порядок верных (N игроков)</p>
                 <SequentialOrderBonusTable />
               </div>
               <p className="text-xs text-white/55">
-                Бонусы вопроса складываются с глобальными правилами. End-бонусы (топ-3, слабейшие два, Lucky) считаются от уже записанного{" "}
-                <code className="text-[0.65rem]">points_awarded</code>. Бонусы при ответе (
-                <code className="text-[0.65rem]">REVERSE_SCORING</code>, <code className="text-[0.65rem]">PROGRESSIVE_BONUS</code>,{" "}
-                <code className="text-[0.65rem]">SEQUENTIAL_ORDER_BONUS</code>, <code className="text-[0.65rem]">ALL_ELEMENTS_BOOST</code>)
-                начисляются сразу. Если активен <code className="text-[0.65rem]">ALL_ELEMENTS_BOOST</code>, классическое «терпение» земли
-                (последний верный при END) не начисляется — вместо него любой верный ответ земли в первые 80% таймера получает +15% base сразу при
-                ответе.
+                Если активно усиление всех стихий, классическое «терпение» земли при закрытии вопроса не начисляется — вместо него
+                любой верный ответ земли в первые 80% таймера получает +15% базы сразу.
               </p>
             </MechanicsSection>
 
-            <MechanicsSection title="Во время вопроса">
-              <ul className="space-y-1.5 *:indent-3">
-                <li>
-                  <Clock className="mr-1 inline size-3.5 align-text-bottom" aria-hidden />
-                  Таймер вопроса задаётся в шаблоне квиза. После истечения времени ответы блокируются, вопрос переходит в статус{" "}
-                  <code className="text-xs">END</code>.
-                </li>
-                <li>
-                  Повтор с тем же вариантом идемпотентен (200, <code className="text-xs">already_answered</code>); другой
-                  вариант — 409 <code className="text-xs">answer_mismatch</code>.
-                </li>
-                <li>
-                  После закрытия вопроса показывается статистика: верно / неверно / воздержались. Пропуск до END — отдельная категория в UI;
-                  после закрытия вопроса он экономически считается ошибкой (те же недостатки и сброс серии), но в статистике остаётся отдельной
-                  категорией «воздержались».
-                </li>
-                <li>Одноразовую способность можно открыть, изучить и активировать как до ответа, так и после него — до закрытия вопроса.</li>
-                <li>
-                  На карточке вопроса во время фазы <code className="text-xs">GAME</code> показываются назначенные бонусы вопроса — с
-                  иконкой и полным описанием правила.
-                </li>
-              </ul>
-            </MechanicsSection>
-
-            <MechanicsSection title="Подключение и синхронизация">
+            <MechanicsSection title="Достижения" calm>
               <p>
-                Состояние игры приходит через Socket.IO (<code className="text-xs">quiz:event</code>): смена фаз, новый вопрос, конец
-                вопроса, ответы других игроков, событие <code className="text-xs">lucky-bonus</code>, вход и выход участников. Личные бонусы
-                серии и разбивка очков — в ответе API <code className="text-xs">my-rank</code>. Активации способностей для ведущего и
-                наблюдателей — в <code className="text-xs">quiz:staff-event</code> (
-                <code className="text-xs">skill-activated</code>).
-              </p>
-              <p>
-                Критичные события дублируются с задержкой (~2 с) для «догона» клиентов после обрыва связи. При переподключении клиент заново
-                подгружает отчёт и активный вопрос.
-              </p>
-            </MechanicsSection>
-
-            <MechanicsSection title="Достижения">
-              <p>
-                Когда матч переходит в <code className="text-xs">END</code>, сервер один раз записывает факты вечера. Достижение не даёт очков и
-                не делит место. Кружки сидят на рамке карточки игрока: на подиуме, в строке рейтинга, в личном итоге и в своём результате.
+                В конце матча сервер один раз записывает факты вечера. Достижение не даёт очков и не делит место. Кружки сидят на
+                рамке карточки игрока.
               </p>
               <ul className="mt-2 flex flex-col gap-2">
                 {MATCH_TITLE_CATALOG.map((item) => (
@@ -978,8 +977,8 @@ export default function GameMechanicsContent() {
                     key={item.id}
                     className={
                       item.rare
-                        ? "rounded-lg border-2 border-black/80 bg-[#1a1610] px-4 py-3 shadow-[3px_3px_0_0_#0a0c0b]"
-                        : "rounded-lg border-2 border-black/80 bg-[#121418] px-4 py-3 shadow-[3px_3px_0_0_#0a0c0b]"
+                        ? "rounded-lg border border-amber-500/30 bg-[#1a1610] px-4 py-3"
+                        : "rounded-lg border border-white/10 bg-[#121418] px-4 py-3"
                     }
                   >
                     <p className="flex items-center gap-2 text-sm font-semibold text-(--accent-orb)">
@@ -992,8 +991,8 @@ export default function GameMechanicsContent() {
               </ul>
             </MechanicsSection>
 
-            <MechanicsSection title="Полезно ведущему">
-              <ul className="space-y-1.5 *:indent-3">
+            <MechanicsSection title="Полезно ведущему" calm>
+              <ul className="space-y-2">
                 <li>
                   <IconNote icon={<Users className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
                     В лобби настройте призовые места до старта — с пустым списком останется только случайный приз.
@@ -1006,13 +1005,20 @@ export default function GameMechanicsContent() {
                 </li>
                 <li>
                   <IconNote icon={<ListChecks className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
-                    В шаблоне квиза можно помечать отдельные вопросы бонусами — финальные раунды, «ловушки» на стихии, обратный счёт,
-                    усиление всех стихий, усиленный Lucky или правила пары: связку, разрыв и эхо. Новый вопрос сразу включает «слабейшие два»
-                    и «последние три» — их можно снять.
+                    В шаблоне квиза можно помечать отдельные вопросы бонусами — финальные раунды, ловушки на стихии, обратный счёт,
+                    усиление всех стихий, усиленный Lucky или правила пары.
+                  </IconNote>
+                </li>
+                <li>
+                  <IconNote icon={<Target className="mt-0.5 size-4 text-(--accent-orb)" aria-hidden />}>
+                    После истечения таймера ответы блокируются. Повтор того же варианта принимается, смена ответа — нет. Пропуск в
+                    статистике отдельная категория, но для серии и штрафов считается ошибкой.
                   </IconNote>
                 </li>
               </ul>
             </MechanicsSection>
+          </div>
+        </details>
       </div>
     </div>
   )
