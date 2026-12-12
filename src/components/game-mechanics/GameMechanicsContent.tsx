@@ -75,7 +75,7 @@ function MechanicsSection({
       id={id}
       className={cn(
         "flex min-w-0 flex-col gap-3 rounded-lg p-3.5 sm:p-4",
-        calm ? "border border-white/10 bg-white/[0.03]" : "game-liquid",
+        calm ? "border border-white/10 bg-white/3" : "game-liquid",
       )}
     >
       <h3 className="text-base font-bold tracking-tight text-white">{title}</h3>
@@ -95,7 +95,7 @@ function IconNote({ icon, children, className }: PropsWithChildren<{ icon: React
 
 function StepCard({ step, title, description }: { step: string; title: string; description: string }) {
   return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3 sm:p-3.5">
+    <div className="rounded-lg border border-white/10 bg-white/3 p-3 sm:p-3.5">
       <div className="mb-1 flex min-w-0 flex-wrap items-center gap-2">
         <span className="shrink-0 rounded-md bg-(--accent-orb)/15 px-2 py-0.5 font-mono text-[0.65rem] font-bold tracking-wider text-(--accent-orb) uppercase">
           {step}
@@ -109,7 +109,7 @@ function StepCard({ step, title, description }: { step: string; title: string; d
 
 function HeroPillar({ title, body }: { title: string; body: string }) {
   return (
-    <article className="rounded-lg border border-white/10 bg-white/[0.03] p-3.5 sm:p-4">
+    <article className="rounded-lg border border-white/10 bg-white/3 p-3.5 sm:p-4">
       <h4 className="text-sm font-bold text-white">{title}</h4>
       <p className="mt-1.5 text-xs leading-relaxed text-white/65">{body}</p>
     </article>
@@ -123,7 +123,7 @@ function ElementPitchCard({ card }: { card: GameElementCard }) {
 
   return (
     <article
-      className="relative flex min-w-0 flex-col overflow-hidden rounded-lg border-2 bg-white/[0.03] p-4"
+      className="relative flex min-w-0 flex-col overflow-hidden rounded-lg border-2 bg-white/3 p-4"
       style={{ borderColor: `${accent}88` }}
     >
       <div
@@ -159,7 +159,7 @@ function GuideSkillCard({ skill }: { skill: GameSkillDefinition }) {
   const code = skillCodeLabel(skill.id)
 
   return (
-    <details className="group rounded-lg border border-white/10 bg-white/[0.03] open:bg-white/[0.05]">
+    <details className="group rounded-lg border border-white/10 bg-white/3 open:bg-white/5">
       <summary className="flex cursor-pointer list-none items-start gap-3 p-3 sm:p-3.5 [&::-webkit-details-marker]:hidden">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-(--accent-orb)/15 text-(--accent-orb)">
           <GameSkillIcon skillId={skill.id} className="size-5" />
@@ -184,7 +184,7 @@ function GuideTeamBonusCard({ bonus }: { bonus: TeamBonusDefinition }) {
   const isCushion = bonus.id === "team_split"
 
   return (
-    <article className="rounded-lg border border-white/10 bg-white/[0.03] p-3 sm:p-3.5">
+    <article className="rounded-lg border border-white/10 bg-white/3 p-3 sm:p-3.5">
       <h4 className="text-sm font-bold text-white">{bonus.title}</h4>
       {isCushion ? (
         <p className="mt-1.5 text-xs leading-relaxed text-white/70">
@@ -200,7 +200,7 @@ function GuideTeamBonusCard({ bonus }: { bonus: TeamBonusDefinition }) {
 
 function DeepSkillCard({ skill }: { skill: GameSkillDefinition }) {
   return (
-    <article className="rounded-lg border border-white/10 bg-white/[0.03] p-3 sm:p-3.5">
+    <article className="rounded-lg border border-white/10 bg-white/3 p-3 sm:p-3.5">
       <div className="flex min-w-0 items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-(--accent-orb)/15 text-(--accent-orb)">
           <GameSkillIcon skillId={skill.id} className="size-5" />
@@ -221,7 +221,7 @@ function DeepSkillCard({ skill }: { skill: GameSkillDefinition }) {
 
 function DeepTeamBonusCard({ bonus }: { bonus: TeamBonusDefinition }) {
   return (
-    <article className="rounded-lg border border-white/10 bg-white/[0.03] p-3 sm:p-3.5">
+    <article className="rounded-lg border border-white/10 bg-white/3 p-3 sm:p-3.5">
       <h4 className="text-sm font-bold text-white">{bonus.title}</h4>
       <p className="mt-0.5 text-xs font-medium text-(--accent-orb)">{bonus.short}</p>
       <p className="mt-2 text-xs leading-relaxed text-white/70">{bonus.detail}</p>
@@ -317,7 +317,7 @@ function QuestionBonusTimingGroup({
   bonuses: readonly QuestionBonus[]
 }) {
   return (
-    <div className="min-w-0 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3">
+    <div className="min-w-0 rounded-lg border border-white/10 bg-white/3 px-4 py-3">
       <p className="text-sm font-bold text-white/90">{title}</p>
       <p className="mt-1 text-xs leading-relaxed text-white/60">{description}</p>
       <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -347,7 +347,7 @@ function QuestionBonusTimingGroup({
 
 function AllElementsBoostTable() {
   return (
-    <div className="min-w-0 overflow-x-auto rounded-lg border border-white/10 bg-white/[0.03]">
+    <div className="min-w-0 overflow-x-auto rounded-lg border border-white/10 bg-white/3">
       <table className="w-full min-w-136 border-collapse text-left text-xs">
         <thead>
           <tr className="border-b border-white/10 text-[0.65rem] tracking-[0.12em] text-white/50 uppercase">
@@ -380,7 +380,7 @@ function AllElementsBoostTable() {
 
 function ProgressiveBonusTable() {
   return (
-    <div className="min-w-0 overflow-x-auto rounded-lg border border-white/10 bg-white/[0.03]">
+    <div className="min-w-0 overflow-x-auto rounded-lg border border-white/10 bg-white/3">
       <table className="w-full min-w-64 border-collapse text-left text-xs">
         <thead>
           <tr className="border-b border-white/10 text-[0.65rem] tracking-[0.12em] text-white/50 uppercase">
@@ -407,7 +407,7 @@ function ProgressiveBonusTable() {
 
 function SequentialOrderBonusTable() {
   return (
-    <div className="min-w-0 overflow-x-auto rounded-lg border border-white/10 bg-white/[0.03]">
+    <div className="min-w-0 overflow-x-auto rounded-lg border border-white/10 bg-white/3">
       <table className="w-full min-w-80 border-collapse text-left text-xs">
         <thead>
           <tr className="border-b border-white/10 text-[0.65rem] tracking-[0.12em] text-white/50 uppercase">
@@ -450,7 +450,7 @@ function SequentialOrderBonusTable() {
 
 function CharacterLadder({ title, lines }: { title: string; lines: string[] }) {
   return (
-    <article className="rounded-lg border border-white/10 bg-white/[0.03] p-3 sm:p-3.5">
+    <article className="rounded-lg border border-white/10 bg-white/3 p-3 sm:p-3.5">
       <h4 className="text-sm font-bold text-white">{title}</h4>
       <ul className="mt-2 space-y-1 text-xs leading-relaxed text-white/70">
         {lines.map((line) => (
@@ -468,7 +468,7 @@ function ElementMechanicsCard({ card }: { card: GameElementCard }) {
   return (
     <article
       className={cn(
-        "relative flex min-w-0 flex-col overflow-hidden rounded-lg border-2 bg-white/[0.03] p-4",
+        "relative flex min-w-0 flex-col overflow-hidden rounded-lg border-2 bg-white/3 p-4",
         card.wide ? "md:p-5" : "h-full",
       )}
       style={
@@ -602,7 +602,7 @@ export default function GameMechanicsContent() {
             Чем быстрее ответ, тем больше очков. Ответ в первые 3 секунды приносит максимум. К концу таймера остаётся 30% очков за
             скорость.
                 </IconNote>
-          <p className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-xs text-white/65">
+          <p className="rounded-lg border border-white/10 bg-white/3 px-3 py-2.5 text-xs text-white/65">
             Пример: вопрос на 1000 очков → быстрый ответ принесёт около 1000 за скорость, поздний — около 300.
           </p>
           <p className="text-xs text-white/55">
@@ -684,7 +684,7 @@ export default function GameMechanicsContent() {
 
         <details
           id="deep-rules"
-          className="group scroll-mt-6 rounded-lg border border-white/15 bg-white/[0.02] open:bg-white/[0.04]"
+          className="group scroll-mt-6 rounded-lg border border-white/15 bg-white/3 open:bg-white/4"
         >
           <summary className="cursor-pointer list-none px-3.5 py-4 sm:px-4 [&::-webkit-details-marker]:hidden">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -714,7 +714,7 @@ export default function GameMechanicsContent() {
                 Пример: при 5 верных подряд — +{streakBonusPercent(5)}%; при 8 и более — потолок {STREAK_BONUS_MAX_PERCENT}%.
               </IconNote>
               <ul className="mt-1 flex flex-col gap-2">
-                <li className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3">
+                <li className="rounded-lg border border-white/10 bg-white/3 px-4 py-3">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold tracking-[0.16em] text-white/60 uppercase">Warm-up</span>
                     <span className="inline-flex items-center rounded-md border border-black/50 bg-white/8 px-2 py-0.5 text-[0.65rem] font-bold tracking-[0.14em] text-white/75">
