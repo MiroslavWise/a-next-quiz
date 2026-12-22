@@ -77,7 +77,7 @@ function ItemButtonAnswer({
     >
       {showBurst ? <span className="answer-burst" aria-hidden /> : null}
       <span className="relative z-10 flex w-full items-center gap-3">
-        <span className="min-w-0 flex-1 md:text-xl lg:pr-7 lg:text-2xl xl:text-3xl">{description}</span>
+        <span className="min-w-0 flex-1 md:text-xl md:leading-snug lg:pr-7 xl:text-2xl">{description}</span>
         {showPartner ? (
           <span
             className="shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase"

@@ -29,6 +29,22 @@ import { postUploadFileQuestion } from "@/api/upload-file"
 import { DEFAULT_CREATE_QUESTION_BONUSES, questionBonusesToApi } from "@/enum/question-bonus"
 import { ANSWER_ORBS_TAILWIND } from "@/constants/palette"
 
+function createQuestionDefaults(quizId: string): CreateQuestionFormDataWithAnswers {
+  return {
+    title: "",
+    quizId,
+    time: Time.HIGH,
+    points: Points.HIGH,
+    bonuses: [...DEFAULT_CREATE_QUESTION_BONUSES],
+    element: null,
+    answers: Array.from({ length: ANSWER_OPTION_SLOTS }).map(() => ({
+      id: "",
+      text: "",
+      isCorrect: false,
+    })),
+  }
+}
+
 function CreateQuestion({ quizId }: { quizId: string }) {
   const router = useRouter()
   const [questionImage, setQuestionImage] = useState<File | null>(null)
@@ -40,21 +56,10 @@ function CreateQuestion({ quizId }: { quizId: string }) {
     register,
     getValues,
     setValue,
+    reset,
     formState: { isSubmitting },
   } = useForm<CreateQuestionFormDataWithAnswers>({
-    defaultValues: {
-      title: "",
-      quizId: quizId,
-      time: Time.HIGH,
-      points: Points.HIGH,
-      bonuses: [...DEFAULT_CREATE_QUESTION_BONUSES],
-      element: null,
-      answers: Array.from({ length: ANSWER_OPTION_SLOTS }).map(() => ({
-        id: "",
-        text: "",
-        isCorrect: false,
-      })),
-    },
+    defaultValues: createQuestionDefaults(quizId),
     resolver: resolverCreateQuestionFormDataWithAnswers,
   })
 
@@ -93,6 +98,9 @@ function CreateQuestion({ quizId }: { quizId: string }) {
             return
           }
         }
+        // cacheComponents (Next 16) держит страницу смонтированной в <Activity>:
+        // без сброса «Добавить новый вопрос» откроет форму с прошлым вопросом.
+        resetForm()
         router.push(`/admin/quiz/${quizId}`)
         return
       }
@@ -102,6 +110,12 @@ function CreateQuestion({ quizId }: { quizId: string }) {
       setSubmitError("Не удалось сохранить вопрос.")
     }
   })
+
+  function resetForm() {
+    reset(createQuestionDefaults(quizId))
+    setQuestionImage(null)
+    setSubmitError(null)
+  }
 
   function getColor(index: number) {
     return ANSWER_ORBS_TAILWIND[index] ?? "bg-[#9D4EDD]"

@@ -29,7 +29,10 @@ import {
   GAME_PLAYER_SHELL_CLASS,
   GAME_STAFF_COLUMN_CLASS,
   GAME_STAFF_SHELL_CLASS,
+  GAME_STAFF_SHELL_TABLE_CLOSED_CLASS,
+  GAME_STAFF_SHELL_TABLE_OPEN_CLASS,
 } from "@/components/start/lib/phase-shell"
+import { cn } from "@/lib/utils"
 
 import { useReportTeams } from "@/components/start/teams/use-report-teams"
 import { pairColor, partnerTelegramId, teamOfMember } from "@/lib/report-teams"
@@ -203,8 +206,7 @@ function ActiveQuestions({ reportId, tgId, user_id, lastByType, questions, prize
       {(round) => {
         const showStaffFooter = isLeader || (isObserver && collectingAnswers)
         const hasNextQuestion = activeIndex < totalQuestions - 1
-        const isDecisiveQuestion =
-          !!question?.decisive || (totalQuestions >= 2 && activeIndex === totalQuestions - 1)
+        const isDecisiveQuestion = !!question?.decisive || (totalQuestions >= 2 && activeIndex === totalQuestions - 1)
 
         return (
           <ContextInfoSkill
@@ -218,7 +220,16 @@ function ActiveQuestions({ reportId, tgId, user_id, lastByType, questions, prize
             lastAnswerIsRight={round.lastAnswerIsRight}
             hasNextQuestion={hasNextQuestion}
           >
-            <div className={isStaff ? GAME_STAFF_SHELL_CLASS : GAME_PLAYER_SHELL_CLASS}>
+            <div
+              className={
+                isStaff
+                  ? cn(
+                      GAME_STAFF_SHELL_CLASS,
+                      showDataPointsLeader ? GAME_STAFF_SHELL_TABLE_OPEN_CLASS : GAME_STAFF_SHELL_TABLE_CLOSED_CLASS,
+                    )
+                  : GAME_PLAYER_SHELL_CLASS
+              }
+            >
               <div className={isStaff ? GAME_STAFF_COLUMN_CLASS : GAME_PLAYER_COLUMN_CLASS}>
                 {isStaff ? (
                   <LeaderTopSection
@@ -251,6 +262,8 @@ function ActiveQuestions({ reportId, tgId, user_id, lastByType, questions, prize
                   ended={isQuestionEnded && isPlayer}
                   showTimer={!isQuestionEnded}
                   showMeta={isPlayer}
+                  answersCount={renderedAnswers.length}
+                  staffLayout={isStaff}
                   dots={(timer) => (
                     <DotsQuestionsSection
                       anchored
@@ -300,9 +313,7 @@ function ActiveQuestions({ reportId, tgId, user_id, lastByType, questions, prize
                     <ActiveCharts reportId={reportId} tgId={tgId} index={activeIndex} />
                   </Suspense>
                 ) : null}
-                {isPlayer && isQuestionEnded ? (
-                  <PlayerResultsSection reportId={reportId} tgId={tgId} activeIndex={activeIndex} />
-                ) : null}
+                {isPlayer && isQuestionEnded ? <PlayerResultsSection reportId={reportId} tgId={tgId} activeIndex={activeIndex} /> : null}
                 {isPlayer && collectingAnswers && question?.id ? (
                   <GameSkills
                     reportId={reportId}

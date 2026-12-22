@@ -12,7 +12,7 @@ import { getReportsAnswersCorrectCounts, type IAnswerUserEntry, type IReportQues
 import { ANSWER_ORBS } from "@/constants/palette"
 
 const answerOptionGlassBase =
-  "glass-start-slab w-full rounded-lg px-3.5 py-3 text-sm font-semibold sm:px-5 sm:py-3.5 sm:text-base lg:text-lg"
+  "glass-start-slab w-full rounded-lg px-3.5 py-3 text-sm font-semibold sm:px-5 sm:py-3.5 sm:text-base md:px-6 md:py-3.5 lg:text-lg"
 
 function getLeaderAnswerColor(index: number) {
   return ANSWER_ORBS[index] ?? ANSWER_ORBS[ANSWER_ORBS.length - 1]
@@ -149,7 +149,7 @@ function AnswerOptionsList({
           {Array.from({ length: 4 }).map((_, i) => (
             <li
               key={i}
-              className="glass-start-slab relative w-full rounded-lg px-3.5 py-3 text-sm font-medium text-transparent opacity-90 sm:px-5 sm:py-3.5 sm:text-base md:text-xl lg:text-2xl xl:text-3xl"
+              className="glass-start-slab relative w-full rounded-lg px-3.5 py-3 text-sm font-medium text-transparent opacity-90 sm:px-5 sm:py-3.5 sm:text-base md:px-6 md:py-3.5 md:text-xl xl:text-2xl"
               aria-hidden
             >
               --||--
@@ -158,53 +158,65 @@ function AnswerOptionsList({
         </ul>
       }
     >
-      <ul className={cn("w-full flex-col grid-cols-2 gap-2 xl:gap-3", renderedAnswers.length % 2 ? "flex" : "flex xl:grid")}>
-        {renderedAnswers.map((answer, answerIndex) => {
-          const isCorrect = !!answer?.check
-          const isSelected = selectedAnswerId === answer.id
-          const isSubmitting = submittingAnswerId === answer.id
+      {/* Контейнер-квери: две колонки, если ответов ≥ 4 и колонка широкая (у staff со своей таблицей уже). */}
+      <div className="@container/answers w-full">
+        <ul
+          className={cn("flex w-full flex-col gap-2 md:gap-3", renderedAnswers.length >= 4 && "@xl/answers:grid @xl/answers:grid-cols-2")}
+        >
+          {renderedAnswers.map((answer, answerIndex) => {
+            const isCorrect = !!answer?.check
+            const isSelected = selectedAnswerId === answer.id
+            const isSubmitting = submittingAnswerId === answer.id
 
-          return (
-            <li key={answer.id} className="relative w-full">
-              {audience === "leader" ? (
-                <ItemSubAnswer
-                  id={answer.id}
-                  results={results}
-                  answerColor={getLeaderAnswerColor(answerIndex)}
-                  getCount={getCount}
-                  description={answer.description}
-                  liveCount={showLiveAnswerCounts ? (liveCountsByAnswerId?.get(answer.id) ?? 0) : null}
-                  participantsTotal={participantsTotal}
-                  answerOptionGlassBase={answerOptionGlassBase}
-                  answerers={answerersByAnswerId.get(answer.id) ?? []}
-                  viewerTgId={viewerTgId}
-                  isCorrectAnswer={isCorrect}
-                  stackExpanded={expandedAnswerId === answer.id}
-                  onStackExpandedChange={(open) => setExpandedAnswerId(open ? answer.id : null)}
-                />
-              ) : (
-                <ItemButtonAnswer
-                  id={answer.id}
-                  results={results}
-                  isSelected={isSelected}
-                  isCorrect={isCorrect}
-                  activeIndex={activeIndex}
-                  isSubmitting={isSubmitting}
-                  handleAnswer={handleAnswer}
-                  description={answer.description}
-                  playerInputsLocked={playerInputsLocked}
-                  answerOptionGlassBase={answerOptionGlassBase}
-                  playerHasSubmittedThisRound={playerHasSubmittedThisRound}
-                  answerColor={isLastQuestionInQuiz && !results ? getLeaderAnswerColor(answerIndex) : undefined}
-                  partnerPicked={!!partnerAnswerId && partnerAnswerId === answer.id}
-                  pairColor={pairColor}
-                  endTintClass={playerAnswerEndTintClass(answer.id, isCorrect, selectedAnswerId, userPickWasCorrect)}
-                />
-              )}
-            </li>
-          )
-        })}
-      </ul>
+            return (
+              <li
+                key={answer.id}
+                className={cn(
+                  "relative w-full",
+                  // Нечётный хвост в две колонки — на всю ширину.
+                  renderedAnswers.length % 2 === 1 && answerIndex === renderedAnswers.length - 1 && "@xl/answers:col-span-2",
+                )}
+              >
+                {audience === "leader" ? (
+                  <ItemSubAnswer
+                    id={answer.id}
+                    results={results}
+                    answerColor={getLeaderAnswerColor(answerIndex)}
+                    getCount={getCount}
+                    description={answer.description}
+                    liveCount={showLiveAnswerCounts ? (liveCountsByAnswerId?.get(answer.id) ?? 0) : null}
+                    participantsTotal={participantsTotal}
+                    answerOptionGlassBase={answerOptionGlassBase}
+                    answerers={answerersByAnswerId.get(answer.id) ?? []}
+                    viewerTgId={viewerTgId}
+                    isCorrectAnswer={isCorrect}
+                    stackExpanded={expandedAnswerId === answer.id}
+                    onStackExpandedChange={(open) => setExpandedAnswerId(open ? answer.id : null)}
+                  />
+                ) : (
+                  <ItemButtonAnswer
+                    id={answer.id}
+                    results={results}
+                    isSelected={isSelected}
+                    isCorrect={isCorrect}
+                    activeIndex={activeIndex}
+                    isSubmitting={isSubmitting}
+                    handleAnswer={handleAnswer}
+                    description={answer.description}
+                    playerInputsLocked={playerInputsLocked}
+                    answerOptionGlassBase={answerOptionGlassBase}
+                    playerHasSubmittedThisRound={playerHasSubmittedThisRound}
+                    answerColor={isLastQuestionInQuiz && !results ? getLeaderAnswerColor(answerIndex) : undefined}
+                    partnerPicked={!!partnerAnswerId && partnerAnswerId === answer.id}
+                    pairColor={pairColor}
+                    endTintClass={playerAnswerEndTintClass(answer.id, isCorrect, selectedAnswerId, userPickWasCorrect)}
+                  />
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </Suspense>
   )
 }

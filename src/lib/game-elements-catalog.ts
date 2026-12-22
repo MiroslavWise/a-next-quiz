@@ -171,7 +171,7 @@ export const GAME_ELEMENT_CARDS: GameElementCard[] = [
         id: "air_lucky_steal",
         title: "Попутный ветер",
         short: "Lucky: −3% лидеру",
-        detail: "Выиграв Lucky, крадёшь 3% base у лидера рейтинга. Щит лидера блокирует кражу.",
+        detail: "Выиграв Lucky, крадёшь 3% base у лидера рейтинга. Щит или «Феникс» лидера блокирует кражу.",
         unlockLevel: 5,
       },
       {
