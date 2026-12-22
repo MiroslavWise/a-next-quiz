@@ -186,7 +186,7 @@ export default function StartQuizClient({ quizId }: { quizId: string }) {
         className={
           phaseKey === "game"
             ? cn(
-                "game-dot-grid flex w-full flex-col",
+                "game-dot-grid flex min-h-dvh w-full flex-col",
                 // У staff место под fixed-кнопку — spacer в ActiveQuestions (`.spacer-bottom-next`).
                 !isAdminManager && "pb-4",
               )
