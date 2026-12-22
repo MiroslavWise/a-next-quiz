@@ -58,8 +58,13 @@ function ItemSubAnswer({
         }}
       >
         {showCountBar && <GetCount fraction={getCount(id)} />}
-        <span className="relative z-1 min-w-0 flex-1 md:text-xl lg:text-2xl xl:text-3xl">{description}</span>
-        {results && isCorrectAnswer ? <Check className="relative z-1 size-4.5 shrink-0" aria-hidden /> : null}
+        <span className="relative z-1 min-w-0 flex-1 md:text-xl lg:pr-7 lg:text-2xl xl:text-3xl">{description}</span>
+        {results && isCorrectAnswer ? (
+          <Check
+            className="relative z-1 size-4.5 shrink-0 lg:absolute lg:right-5 lg:top-1/2 lg:-translate-y-1/2"
+            aria-hidden
+          />
+        ) : null}
         {showLiveTally ? (
           <span
             className="relative z-1 inline-flex min-w-6 shrink-0 items-center justify-center rounded-md bg-black/40 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums"

@@ -76,8 +76,8 @@ function ItemButtonAnswer({
       aria-pressed={isSelected}
     >
       {showBurst ? <span className="answer-burst" aria-hidden /> : null}
-      <span className="relative z-10 flex items-center gap-3">
-        <span className="min-w-0 flex-1 md:text-xl lg:text-2xl xl:text-3xl">{description}</span>
+      <span className="relative z-10 flex w-full items-center gap-3">
+        <span className="min-w-0 flex-1 md:text-xl lg:pr-7 lg:text-2xl xl:text-3xl">{description}</span>
         {showPartner ? (
           <span
             className="shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase"
@@ -89,7 +89,7 @@ function ItemButtonAnswer({
         {isSubmitting ? (
           <Spinner className="size-4 shrink-0 xl:size-5" />
         ) : results && isCorrect ? (
-          <Check className="size-4.5 shrink-0 text-faithful" aria-hidden />
+          <Check className="size-4.5 shrink-0 text-faithful lg:absolute lg:right-0 lg:top-1/2 lg:-translate-y-1/2" aria-hidden />
         ) : playerHasSubmittedThisRound && isSelected && !results ? (
           <Lock className="size-4 shrink-0 text-(--accent-orb)" aria-label="Ответ зафиксирован" />
         ) : null}

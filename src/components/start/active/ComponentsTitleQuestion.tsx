@@ -171,7 +171,7 @@ function ComponentsTitleQuestion({
           {elementsBoosted ? (
             <span className={cn("pointer-events-none absolute inset-0 border-2 border-(--accent-orb)", ROUND_CLASS)} aria-hidden />
           ) : null}
-          <div className={cn("flex w-full flex-col items-center", dots && "pt-2.5")}>
+          <div className={cn("relative flex w-full flex-col items-center", dots && "pt-2.5")}>
             {elementsBoosted ? (
               <p className="game-slab mt-2.5 inline-flex items-center gap-1 px-2.5 py-0.5 text-[0.65rem] font-bold tracking-[0.12em] text-white uppercase">
                 <Sparkles className="size-3 text-(--accent-orb)" aria-hidden />
@@ -179,7 +179,7 @@ function ComponentsTitleQuestion({
               </p>
             ) : null}
             {showTimer && !ended ? (
-              <div className="flex w-full justify-end px-3 pt-2">
+              <div className="absolute right-2 top-2 z-20">
                 <TimerSeconds remainingSeconds={remainingSeconds} totalSeconds={totalSeconds} compact />
               </div>
             ) : null}
