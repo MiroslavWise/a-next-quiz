@@ -113,9 +113,3 @@ body {
     82% 86%;
   animation: orb-drift 65s ease-in-out infinite; */
 }
-
-@media (prefers-reduced-motion: reduce) {
-  /* body {
-    animation: none;
-  } */
-}

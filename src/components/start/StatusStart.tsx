@@ -67,14 +67,6 @@ function StatusStart({ refetch, questionCount, quizName }: StatusStartProps) {
   }, [])
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (reduce) {
-      setShown(total)
-      setDoneSteps(STEPS.length)
-      setFinale(true)
-      return
-    }
-
     setShown(0)
     setDoneSteps(0)
     setFinale(false)

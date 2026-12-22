@@ -28,7 +28,7 @@ interface IProps extends Partial<IQuestion> {
   showTimer?: boolean
   showMeta?: boolean
   /** Индикатор вопросов: садится на центр верхнего бордера карточки. */
-  dots?: ReactNode
+  dots?: (timer: ReactNode) => ReactNode
   /** Активированные скилы ведущего/наблюдателя — справа снизу, как бафы слева. */
   staffSkills?: ReactNode
 }
@@ -107,6 +107,10 @@ function ComponentsTitleQuestion({
   const elementVisual = questionElementVisual(element)
   const resonant = showMeta && !!elementVisual && !isGameAvatar && profileElement === elementVisual.id
   const { remainingSeconds, totalSeconds } = useQuestionCountdown({ start, time, enabled: showTimer && !ended })
+  const timer =
+    showTimer && !ended && remainingSeconds > 0 ? (
+      <TimerSeconds remainingSeconds={remainingSeconds} totalSeconds={totalSeconds} compact />
+    ) : null
   const elementsBoosted = !ended && !!bonuses?.includes(QuestionBonus.ALL_ELEMENTS_BOOST)
   const isHot = !ended && !!hot
   const isDecisive = !ended && !!decisive
@@ -178,11 +182,6 @@ function ComponentsTitleQuestion({
                 Стихии усилены
               </p>
             ) : null}
-            {showTimer && !ended ? (
-              <div className="absolute right-2 top-2 z-20">
-                <TimerSeconds remainingSeconds={remainingSeconds} totalSeconds={totalSeconds} compact />
-              </div>
-            ) : null}
             {ended && <p className="question-ended-in text-[0.7rem] font-medium tracking-[0.16em] text-white/40">Вопрос завершён</p>}
             <div className={cn("relative z-1 flex w-full flex-col items-center justify-center gap-2 p-3.5 sm:p-4")}>
               {!!thumbUrl && <ImageThumb thumbUrl={thumbUrl!} titleText={titleText} />}
@@ -195,7 +194,7 @@ function ComponentsTitleQuestion({
           </div>
           <QuestionElementMark element={element} variant="stamp" part="wash" resonant={resonant} />
         </div>
-        {dots}
+        {dots?.(timer)}
         {elementVisual ? (
           <span aria-hidden className={cn("pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-[inherit]")}>
             <span

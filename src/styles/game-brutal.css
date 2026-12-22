@@ -157,23 +157,3 @@
     color-mix(in srgb, var(--accent-orb) 55%, var(--game-brutal-ink) 45%) !important;
   outline: 2px solid color-mix(in srgb, var(--accent-orb) 65%, transparent);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .game-btn-primary,
-  .game-btn-faithful,
-  .glass-start-btn-primary-palette,
-  .glass-start-btn-faithful-palette {
-    transition: none;
-  }
-
-  .game-btn-primary:hover:not(:disabled),
-  .game-btn-primary:active:not(:disabled),
-  .game-btn-faithful:hover:not(:disabled),
-  .game-btn-faithful:active:not(:disabled),
-  .glass-start-btn-primary-palette:hover:not(:disabled),
-  .glass-start-btn-primary-palette:active:not(:disabled),
-  .glass-start-btn-faithful-palette:hover:not(:disabled),
-  .glass-start-btn-faithful-palette:active:not(:disabled) {
-    transform: none;
-  }
-}

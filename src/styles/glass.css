@@ -65,19 +65,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .answer-burst::before,
-  .answer-burst::after {
-    animation: none;
-    opacity: 0.35;
-  }
-
-  .question-ended-in,
-  .question-thumb-reveal {
-    animation: none;
-  }
-}
-
 .glass3d {
   --filter-glass3d: blur(3px) brightness(0.75) saturate(5);
   --color-glass3d: color-mix(in srgb, var(--element-deep) 42%, color-mix(in srgb, var(--accent-orb) 22%, transparent));

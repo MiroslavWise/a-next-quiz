@@ -105,7 +105,7 @@ function PlayerResultsSection(props: IComponentWithRankProps) {
   )
 }
 
-function DotsQuestionsSection(props: IDotsQuestionsProps) {
+function DotsQuestionsSection({ timer, ...props }: IDotsQuestionsProps & { timer: ReactNode }) {
   return (
     <Suspense
       fallback={
@@ -117,7 +117,7 @@ function DotsQuestionsSection(props: IDotsQuestionsProps) {
         </div>
       }
     >
-      <DotsQuestions {...props} />
+      <DotsQuestions {...props} timer={timer} />
     </Suspense>
   )
 }
@@ -251,15 +251,16 @@ function ActiveQuestions({ reportId, tgId, user_id, lastByType, questions, prize
                   ended={isQuestionEnded && isPlayer}
                   showTimer={!isQuestionEnded}
                   showMeta={isPlayer}
-                  dots={
+                  dots={(timer) => (
                     <DotsQuestionsSection
                       anchored
                       activeIndex={activeIndex + 1}
                       showResults={isPlayer}
                       myPassedQuestions={myPassedQuestions}
                       totalQuestions={totalQuestions}
+                      timer={timer}
                     />
-                  }
+                  )}
                   staffSkills={
                     isStaff && (collectingAnswers || isQuestionEnded) ? (
                       <StaffGameSkills

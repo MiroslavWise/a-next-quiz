@@ -28,12 +28,3 @@
       0 0 4px 1px rgb(118 227 214 / 0.28);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .promptButton {
-    animation: none;
-    box-shadow:
-      0 0 10px 1px rgb(255 255 255 / 0.22),
-      0 0 4px 1px rgb(255 255 255 / 0.12);
-  }
-}

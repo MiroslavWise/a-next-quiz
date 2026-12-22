@@ -114,18 +114,3 @@
     opacity: 0;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .menuIcon {
-    svg {
-      animation: none;
-      filter: none;
-    }
-
-    &::before,
-    &::after {
-      animation: none;
-      content: none;
-    }
-  }
-}

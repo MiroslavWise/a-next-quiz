@@ -43,14 +43,3 @@
   background-color: color-mix(in srgb, var(--orb-bg-three) 16%, var(--element-surface, #121418)) !important;
   color: var(--orb-border-three);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .button {
-    transition: none;
-
-    &:hover,
-    &:active {
-      transform: none;
-    }
-  }
-}

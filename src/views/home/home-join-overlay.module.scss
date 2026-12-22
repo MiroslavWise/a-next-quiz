@@ -49,16 +49,3 @@
 .panel {
   animation: rise-fade 0.45s 0.08s both;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .fill,
-  .header,
-  .panel {
-    animation: none !important;
-  }
-
-  .fill {
-    width: 70%;
-    transform: none;
-  }
-}

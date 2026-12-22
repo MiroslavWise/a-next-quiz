@@ -32,7 +32,12 @@ function TimerSeconds({ remainingSeconds, totalSeconds, compact = false }: IProp
       aria-label={`Осталось ${formatCountdown(remainingSeconds)}`}
       className={cn(
         "relative isolate flex items-center justify-center",
-        compact ? "size-14" : "size-28 sm:size-32 md:size-36 lg:size-40",
+        compact
+          ? cn(
+              "size-10 rounded-full border-2 border-black/80 bg-background outline outline-1 outline-white/35",
+              "shadow-[3px_3px_0_0_color-mix(in_srgb,var(--accent-orb)_55%,#0a0c0b_45%)]",
+            )
+          : "size-28 sm:size-32 md:size-36 lg:size-40",
       )}
       style={{ "--wave-max-scale": maxScale } as CSSProperties}
     >
@@ -63,19 +68,11 @@ function TimerSeconds({ remainingSeconds, totalSeconds, compact = false }: IProp
         <span
           className={cn(
             "font-pixel-display font-bold tracking-tight text-white",
-            compact ? "text-xl" : "text-3xl sm:text-4xl",
+            compact ? "text-lg" : "text-3xl sm:text-4xl",
             isPanic && "text-unfaithful",
           )}
         >
           {remainingSeconds}
-        </span>
-        <span
-          className={cn(
-            "font-medium tracking-[0.16em] text-white/45 uppercase",
-            compact ? "mt-0.5 text-[0.45rem]" : "mt-1 text-[0.65rem]",
-          )}
-        >
-          секунд
         </span>
       </div>
     </div>

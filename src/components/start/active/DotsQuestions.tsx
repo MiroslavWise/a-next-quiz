@@ -1,5 +1,7 @@
 "use client"
 
+import type { ReactNode } from "react"
+
 import { cn } from "@/lib/utils"
 import { EReportMyPassedQuestionsResult, type IReportMyPassedQuestions } from "@/api/reports"
 import { useElementThemeSession } from "@/stores/element-theme-session"
@@ -20,13 +22,21 @@ export interface IDotsQuestionsProps {
    * персональных ответов (`my-passed-questions` им недоступен), показываем нейтральный прогресс.
    */
   showResults?: boolean
+  timer?: ReactNode
   /**
    * Плашка по центру верхнего бордера карточки вопроса: половина над линией, половина под ней.
    */
   anchored?: boolean
 }
 
-function DotsQuestions({ activeIndex, totalQuestions, myPassedQuestions, showResults = true, anchored = false }: IDotsQuestionsProps) {
+function DotsQuestions({
+  activeIndex,
+  totalQuestions,
+  myPassedQuestions,
+  showResults = true,
+  anchored = false,
+  timer,
+}: IDotsQuestionsProps) {
   const isGameAvatar = useElementThemeSession((s) => s.isGameAvatar)
   const safeTotalQuestions = Math.max(0, totalQuestions)
   const currentQuestion = Math.min(Math.max(activeIndex, 1), safeTotalQuestions)
@@ -72,19 +82,24 @@ function DotsQuestions({ activeIndex, totalQuestions, myPassedQuestions, showRes
   if (anchored) {
     return (
       <div
-        className="absolute top-0 left-1/2 z-20 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-background p-0.5"
+        className="absolute top-0 left-1/2 z-20 max-w-[calc(100%-1.5rem)] -translate-x-1/2 -translate-y-1/2"
         aria-label={`Вопрос ${currentQuestion} из ${safeTotalQuestions}`}
       >
-        <div
-          className={cn(
-            "flex max-w-full flex-row flex-nowrap items-center justify-center gap-1.5 rounded-full border-2 border-black/80 px-2.5 py-1",
-            isGameAvatar ? "bg-white/20" : "bg-(--accent-orb)/90",
-          )}
-        >
-          <span className="relative flex min-w-0 flex-row flex-nowrap items-center justify-center gap-1 overflow-x-auto" aria-hidden>
-            {dots}
-          </span>
-          {counter}
+        <div className="relative">
+          {timer ? <div className="absolute top-1/2 right-full mr-1 -translate-y-1/2">{timer}</div> : null}
+          <div className="rounded-full bg-background p-0.5">
+            <div
+              className={cn(
+                "flex max-w-full flex-row flex-nowrap items-center justify-center gap-1.5 rounded-full border-2 border-black/80 px-2.5 py-1",
+                isGameAvatar ? "bg-white/20" : "bg-(--accent-orb)/90",
+              )}
+            >
+              <span className="relative flex min-w-0 flex-row flex-nowrap items-center justify-center gap-1 overflow-x-auto" aria-hidden>
+                {dots}
+              </span>
+              {counter}
+            </div>
+          </div>
         </div>
       </div>
     )
