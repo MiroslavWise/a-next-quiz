@@ -128,7 +128,6 @@ function ComponentsTitleQuestion({
       {!ended && (
         <>
           {showMeta ? <RoundMeta reportId={reportId} tgId={tgId} activeIndex={activeIndex} /> : null}
-          {showTimer ? <TimerSeconds remainingSeconds={remainingSeconds} totalSeconds={totalSeconds} /> : null}
           {!!badges.length && (
             <div className="flex flex-wrap items-center justify-center gap-1.5">
               {badges.map(({ label, title, ariaLabel, Icon }) => (
@@ -178,6 +177,11 @@ function ComponentsTitleQuestion({
                 <Sparkles className="size-3 text-(--accent-orb)" aria-hidden />
                 Стихии усилены
               </p>
+            ) : null}
+            {showTimer && !ended ? (
+              <div className="flex w-full justify-end px-3 pt-2">
+                <TimerSeconds remainingSeconds={remainingSeconds} totalSeconds={totalSeconds} compact />
+              </div>
             ) : null}
             {ended && <p className="question-ended-in text-[0.7rem] font-medium tracking-[0.16em] text-white/40">Вопрос завершён</p>}
             <div className={cn("relative z-1 flex w-full flex-col items-center justify-center gap-2 p-3.5 sm:p-4")}>

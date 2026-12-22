@@ -8,12 +8,13 @@ import waveSt from "../styles/timer-waves.module.scss"
 interface IProps {
   remainingSeconds: number
   totalSeconds: number
+  compact?: boolean
 }
 
 const RING_RADIUS = 42
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
 
-function TimerSeconds({ remainingSeconds, totalSeconds }: IProps) {
+function TimerSeconds({ remainingSeconds, totalSeconds, compact = false }: IProps) {
   const isPanic = remainingSeconds <= 8
   const progress = totalSeconds > 0 ? Math.max(0, Math.min(1, remainingSeconds / totalSeconds)) : 0
   const dashOffset = RING_CIRCUMFERENCE * (1 - progress)
@@ -29,7 +30,10 @@ function TimerSeconds({ remainingSeconds, totalSeconds }: IProps) {
       role="timer"
       aria-live="polite"
       aria-label={`Осталось ${formatCountdown(remainingSeconds)}`}
-      className="relative isolate flex size-28 items-center justify-center sm:size-32 md:size-36 lg:size-40"
+      className={cn(
+        "relative isolate flex items-center justify-center",
+        compact ? "size-14" : "size-28 sm:size-32 md:size-36 lg:size-40",
+      )}
       style={{ "--wave-max-scale": maxScale } as CSSProperties}
     >
       <svg viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90" aria-hidden>
@@ -58,13 +62,21 @@ function TimerSeconds({ remainingSeconds, totalSeconds }: IProps) {
       <div className="relative z-10 flex flex-col items-center leading-none">
         <span
           className={cn(
-            "font-pixel-display text-3xl font-bold tracking-tight text-white sm:text-4xl",
+            "font-pixel-display font-bold tracking-tight text-white",
+            compact ? "text-xl" : "text-3xl sm:text-4xl",
             isPanic && "text-unfaithful",
           )}
         >
           {remainingSeconds}
         </span>
-        <span className="mt-1 text-[0.65rem] font-medium tracking-[0.16em] text-white/45 uppercase">секунд</span>
+        <span
+          className={cn(
+            "font-medium tracking-[0.16em] text-white/45 uppercase",
+            compact ? "mt-0.5 text-[0.45rem]" : "mt-1 text-[0.65rem]",
+          )}
+        >
+          секунд
+        </span>
       </div>
     </div>
   )
