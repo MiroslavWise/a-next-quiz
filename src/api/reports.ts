@@ -922,3 +922,22 @@ export const getMyGameResult = async (reportId: string | number) => {
     throw new ApiRequestError(message, res.status, code)
   })
 }
+
+/** Ответ `POST /report/{report_id}/share-message` — id подготовленного сообщения для `WebApp.shareMessage`. */
+export interface IReportShareMessageResponse {
+  id: string
+  expiration_date: number
+}
+
+/**
+ * Готовит на бэкенде inline-сообщение-приглашение (Bot API `savePreparedInlineMessage`).
+ * `photoUrl` — публичный https JPEG для превью; без него уходит текстовое сообщение.
+ */
+export const postReportShareMessage = async (reportId: string | number, photoUrl?: string) => {
+  return api
+    .post(reportPath(reportId, "share-message"), photoUrl ? { photo_url: photoUrl } : {}, { headers: getApiHeaders() })
+    .then((res) => {
+      if (res.status >= 200 && res.status < 300) return res.data as IReportShareMessageResponse
+      throw new Error("Failed to prepare share message")
+    })
+}

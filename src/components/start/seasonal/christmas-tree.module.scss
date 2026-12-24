@@ -1,0 +1,58 @@
+.tree {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 -6px 24px rgb(255 213 74 / 0.12));
+}
+
+.light {
+  animation: xmas-twinkle 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+.star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmas-star-pulse 3.2s ease-in-out infinite;
+}
+
+.starGlow {
+  animation: xmas-glow 3.2s ease-in-out infinite;
+}
+
+@keyframes xmas-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes xmas-star-pulse {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.08) rotate(4deg);
+  }
+}
+
+@keyframes xmas-glow {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light,
+  .star,
+  .starGlow {
+    animation: none;
+  }
+}
