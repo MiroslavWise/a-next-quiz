@@ -12,6 +12,7 @@ import { AuthStatus } from "@/enum/auth"
 import { useAuth } from "@/stores/auth"
 import { cn } from "@/lib/utils"
 import ToastHost from "@/components/ui/toast-host"
+import SnowfallCanvas from "@/components/start/seasonal/SnowfallCanvas"
 import { useSyncElementTheme } from "@/hooks/use-sync-element-theme"
 
 import {
@@ -98,6 +99,7 @@ export default function PreviewClient() {
       {ready ? (
         // Та же оболочка, что у /start (src/app/(app)/start/layout.tsx).
         <main className="start-shell">
+          <SnowfallCanvas />
           <div className="start-shell-top" aria-hidden />
           <section className="start-shell-inner">
             <StartQuizClient key={configKey} quizId={PREVIEW_REPORT_ID} />

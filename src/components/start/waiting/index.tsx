@@ -11,6 +11,7 @@ import { TeamInviteBanners } from "@/components/start/teams/TeamInviteBanners"
 import { useReportTeams } from "@/components/start/teams/use-report-teams"
 import Skeleton from "@/components/ui/skeleton"
 import ButtonToObserver from "./ButtonToObserver"
+import ChristmasTree from "@/components/start/seasonal/ChristmasTree"
 const PrizesPicker = lazy(() => import("./PrizesPicker"))
 const RandomPrizeLobbyBanner = lazy(() => import("./RandomPrizeLobbyBanner"))
 const FullscreenQrCode = lazy(() => import("./FullscreenQrCode"))
@@ -25,7 +26,13 @@ import { useUserByTgId } from "@/queries/user"
 import { TELEGRAM_BOT_USERNAME } from "@/config/env"
 import { dispatchUpdateInfo } from "@/stores/update-info"
 import { PHASE_SHELL_CLASS } from "@/components/start/lib/phase-shell"
-import { LOBBY_ICON_BUTTON_CLASS } from "@/components/start/waiting/lobby-icon-button"
+import {
+  LOBBY_ICON_BUTTON_CLASS,
+  LOBBY_SHARE_TILE_CLASS,
+  LOBBY_SHARE_TILE_ICON_CLASS,
+  LOBBY_SHARE_TILE_SUBTITLE_CLASS,
+  LOBBY_SHARE_TILE_TITLE_CLASS,
+} from "@/components/start/waiting/lobby-icon-button"
 import { addMemberToReport, getReportUsers, updateToStartReport, type IReportByIdResponse } from "@/api/reports"
 import { useSocketEventEffect, type LastSocketEventByType } from "@/hooks/socket-event-by-type"
 import type { QuizEvent } from "@/hooks/useQuizSocketIO"
@@ -62,14 +69,6 @@ function PrizesPickerSkeleton({ usersCount }: { usersCount: number }) {
     </section>
   )
 }
-
-const waitingToolbarBtn = cn(
-  "inline-flex h-7 shrink-0 items-center justify-center rounded-md border-2 border-black/70 bg-(--accent-orb)/15 shadow-[2px_2px_0_0_#0a0c0b]",
-  "transition-[transform,box-shadow] hover:translate-x-px hover:translate-y-px hover:shadow-[1px_1px_0_0_#0a0c0b]",
-  "focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-(--accent-orb)/70",
-)
-
-const waitingToolbarIconBtn = cn(waitingToolbarBtn, "w-7")
 
 const WAITING_STATUS_LABEL = "ожидание"
 
@@ -204,27 +203,6 @@ function StatusWaiting(props: IProps) {
           <span className={styles.headerSliceA} aria-hidden />
           <span className={styles.headerSliceB} aria-hidden />
           <div className={cn("space-y-3", styles.headerContent)}>
-            {code ? (
-              <div className="flex flex-row items-center justify-end gap-2">
-                <SessionCodeCopyButton
-                  code={code}
-                  textToCopy={url}
-                  className={cn(
-                    waitingToolbarBtn,
-                    "h-8 gap-1.5 px-2.5 font-mono text-[0.7rem] font-bold tracking-[0.28em] tabular-nums",
-                  )}
-                />
-                <button
-                  type="button"
-                  onClick={() => setIsQrCodeOpen(true)}
-                  className={cn(waitingToolbarIconBtn, "h-8 w-8")}
-                  aria-label="Показать QR-код на весь экран"
-                  title="Показать QR-код на весь экран"
-                >
-                  <QrCode className="size-3.5 text-white/80" aria-hidden />
-                </button>
-              </div>
-            ) : null}
             {coverUrl ? (
               <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start sm:gap-4">
                 <div className="relative aspect-square w-full max-w-28 shrink-0 overflow-hidden rounded-md border-2 border-black/80 bg-white/6 shadow-[4px_4px_0_0_#0a0c0b] sm:w-28 sm:max-w-none md:w-44 md:max-w-44">
@@ -261,6 +239,26 @@ function StatusWaiting(props: IProps) {
               <span className="text-white/45">Вопросов: </span>
               <span className="font-medium text-white/90 tabular-nums">{questions?.length ?? 0}</span>
             </p>
+            {code ? (
+              <div className="grid grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] gap-2 pt-0.5">
+                <SessionCodeCopyButton reportId={data.id} code={code} url={url} quizName={name} />
+                <button
+                  type="button"
+                  onClick={() => setIsQrCodeOpen(true)}
+                  className={LOBBY_SHARE_TILE_CLASS}
+                  aria-label="Показать QR-код на весь экран"
+                  title="Показать QR-код на весь экран"
+                >
+                  <span className={LOBBY_SHARE_TILE_ICON_CLASS} aria-hidden>
+                    <QrCode className="size-4" />
+                  </span>
+                  <span className="flex min-w-0 flex-col items-start">
+                    <span className={LOBBY_SHARE_TILE_TITLE_CLASS}>QR-код</span>
+                    <span className={LOBBY_SHARE_TILE_SUBTITLE_CLASS}>На весь экран</span>
+                  </span>
+                </button>
+              </div>
+            ) : null}
           </div>
         </header>
         {showParticipantProfileCard && (
@@ -363,7 +361,12 @@ function StatusWaiting(props: IProps) {
           isLeader={isLeader}
           canInvite={meInUsers && !isLeader}
         />
+        {/* Место под ёлку: в конце прокрутки она видна целиком, не под карточками */}
+        <div className="h-[min(22svh,180px)] shrink-0" aria-hidden />
         <div className={isLeader ? "spacer-bottom-next" : "spacer-bottom-game"} aria-hidden />
+      </div>
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[2] flex justify-center" aria-hidden>
+        <ChristmasTree className="h-[min(34svh,280px)] w-auto max-w-[90vw] opacity-90" />
       </div>
       {isLeader && (
         <Suspense fallback={null}>
