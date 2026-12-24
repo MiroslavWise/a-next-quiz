@@ -274,3 +274,32 @@ button {
 button:disabled {
   cursor: not-allowed;
 }
+
+/**
+ * Картинка вопроса на планшете и выше: ширина считается от доступной высоты экрана
+ * (`100dvh - --thumb-reserve`, резерв задаёт ImageThumb по числу рядов ответов), пропорция 16:9 сохраняется.
+ * Не меньше 9rem и не больше 36rem по высоте, не шире карточки.
+ */
+@media (min-width: 768px) {
+  .question-thumb-fit {
+    max-width: none;
+    width: min(100%, calc(clamp(9rem, 100dvh - var(--thumb-reserve, 30rem), 36rem) * 16 / 9));
+  }
+}
+
+/**
+ * Экран игры (/start) на планшете и выше: всё в rem, поэтому крупнее шрифт корня —
+ * пропорционально крупнее текст, аватары, отступы во всех фазах (WAITING/CHECKING/START/GAME/END).
+ * Только при достаточной высоте, чтобы GAME (вопрос + картинка + ответы) влезал в экран.
+ * Брейкпоинты Tailwind (`md:` и т.д.) считаются от исходных 16px и не сдвигаются.
+ */
+@media (min-width: 768px) and (min-height: 700px) {
+  html:has(main.start-shell) {
+    font-size: 112.5%;
+  }
+}
+@media (min-width: 1280px) and (min-height: 960px) {
+  html:has(main.start-shell) {
+    font-size: 125%;
+  }
+}

@@ -31,9 +31,23 @@ interface IProps extends Partial<IQuestion> {
   dots?: (timer: ReactNode) => ReactNode
   /** Активированные скилы ведущего/наблюдателя — справа снизу, как бафы слева. */
   staffSkills?: ReactNode
+  /** Число вариантов ответа: от него зависит, сколько высоты оставить под ответы при картинке. */
+  answersCount?: number
+  /** Ведущий/наблюдатель: снизу fixed-футер, резерв под картинку больше. */
+  staffLayout?: boolean
 }
 
 const ROUND_CLASS = "rounded-lg"
+
+/**
+ * Резерв высоты (rem) под всё, кроме картинки, на md+: шапка, мета, заголовок, ряды ответов.
+ * Ответов ≥ 4 на широкой колонке идут в две колонки (см. ComponentsQuestionAnswers) — рядов вдвое меньше.
+ */
+function thumbReserveRem(answersCount: number, staffLayout: boolean, longTitle: boolean) {
+  const n = Math.min(6, Math.max(2, answersCount || 4))
+  const rows = n >= 4 ? Math.ceil(n / 2) : n
+  return 21 + rows * 4.5 + (staffLayout ? 2 : 0) + (longTitle ? 3 : 0)
+}
 
 const SEAL_VARS = {
   "--seal-size": "1.75rem",
@@ -100,6 +114,8 @@ function ComponentsTitleQuestion({
   decisive,
   dots,
   staffSkills,
+  answersCount = 4,
+  staffLayout = false,
 }: IProps) {
   const thumbUrl = imageUrl ?? image_url
   const profileElement = useAuth((s) => s.user?.element)
@@ -183,10 +199,22 @@ function ComponentsTitleQuestion({
               </p>
             ) : null}
             {ended && <p className="question-ended-in text-[0.7rem] font-medium tracking-[0.16em] text-white/40">Вопрос завершён</p>}
-            <div className={cn("relative z-1 flex w-full flex-col items-center justify-center gap-2 p-3.5 sm:p-4")}>
-              {!!thumbUrl && <ImageThumb thumbUrl={thumbUrl!} titleText={titleText} />}
+            <div className={cn("relative z-1 flex w-full flex-col items-center justify-center gap-2 p-3.5 sm:p-4 md:gap-3 md:p-5")}>
+              {!!thumbUrl && (
+                <ImageThumb
+                  thumbUrl={thumbUrl!}
+                  titleText={titleText}
+                  reserveRem={thumbReserveRem(answersCount, staffLayout, titleText.length > 70)}
+                />
+              )}
               <div className="relative flex w-full flex-1 items-center justify-center overflow-hidden px-0.5 py-1">
-                <p className="max-w-[92%] leading-snug font-medium text-balance whitespace-pre-wrap text-white text-base sm:text-lg md:text-2xl md:leading-snug lg:text-3xl lg:leading-tight xl:text-4xl">
+                <p
+                  className={cn(
+                    "max-w-[92%] leading-snug font-medium text-balance whitespace-pre-wrap text-white text-base sm:text-lg md:text-2xl md:leading-snug lg:text-3xl lg:leading-tight",
+                    // С картинкой заголовок чуть скромнее на xl — высота уходит картинке.
+                    thumbUrl ? "xl:text-[2.125rem]" : "xl:text-4xl",
+                  )}
+                >
                   {titleText}
                 </p>
               </div>

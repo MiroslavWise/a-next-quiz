@@ -109,9 +109,7 @@ function DataPointsLeader({
         className={cn(
           "fixed right-0 z-114 hidden items-center gap-1.5 rounded-l-lg border-2 border-r-0 border-black/80 bg-(--accent-orb) px-2 py-2 text-xs font-bold text-white shadow-[-4px_4px_0_0_#0a0c0b] transition-[opacity,transform] duration-300 ease-out md:flex",
           "top-20 md:top-24",
-          showDataPointsLeader
-            ? "pointer-events-none translate-x-full opacity-0"
-            : "translate-x-0 opacity-100",
+          showDataPointsLeader ? "pointer-events-none translate-x-full opacity-0" : "translate-x-0 opacity-100",
         )}
         aria-label="Показать таблицу лидеров"
       >
@@ -121,88 +119,91 @@ function DataPointsLeader({
       <div
         className={cn(
           "flex flex-col overflow-hidden transition-[transform,opacity,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
+          // Мобильный: fixed-панель поверх вопроса.
           "top-button-fixed fixed right-4 z-115 max-h-[50vh] w-full max-w-72",
-          showDataPointsLeader ? "pointer-events-auto visible translate-x-0 opacity-100" : "pointer-events-none invisible translate-x-[calc(100%+1.5rem)] opacity-0",
-          "md:top-24 md:right-4 md:z-115 md:h-[calc(100dvh-10.5rem)] md:max-h-none md:w-[min(34vw,28rem)] md:max-w-none md:pb-4",
+          showDataPointsLeader
+            ? "pointer-events-auto visible translate-x-0 opacity-100"
+            : "pointer-events-none invisible translate-x-[calc(100%+1.5rem)] opacity-0",
+          // md+: правая колонка grid (1/3) в `GAME_STAFF_SHELL_CLASS`. Панель прижата вправо и шире
+          // схлопнутой колонки, поэтому при раскрытии grid она «выезжает» справа, а не сжимается.
+          "md:static md:z-auto md:h-full md:max-h-none md:w-auto md:max-w-none md:min-w-0 md:flex-row md:justify-end md:pt-1 md:pr-4 md:pb-4 md:duration-500",
+          !showDataPointsLeader && "md:translate-x-8",
         )}
         role="presentation"
       >
-      <section
-        className="glass-start-liquid-palette flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border-2 border-black/80 p-2 shadow-[6px_6px_0_0_#0a0c0b] md:p-3"
-        role="region"
-        aria-labelledby="data-points-leader-title"
-        onKeyDown={(e) => e.stopPropagation()}
-      >
-        <header className="flex shrink-0 flex-row items-center justify-between py-1.5">
-          <h3
-            id="data-points-leader-title"
-            className="flex min-w-0 items-center gap-2 truncate text-sm font-semibold text-white lg:text-base"
-          >
-            <span className="truncate">Таблица лидеров</span>
-            {isBackgroundRefreshing && (
-              <span
-                className="inline-flex size-1.5 shrink-0 rounded-sm bg-(--accent-orb) outline outline-1 outline-black/80"
-                aria-label="Обновляем таблицу лидеров"
-                title="Обновляем таблицу лидеров"
-              />
-            )}
-          </h3>
-          <div
-            className={cn("flex w-fit flex-row items-center gap-1", styles.buttonsPointsLeader)}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={handleClose}
-              className="inline-flex items-center justify-center"
-              aria-label="Скрыть таблицу лидеров"
+        <section
+          className="glass-start-liquid-palette flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border-2 border-black/80 p-2 shadow-[6px_6px_0_0_#0a0c0b] md:w-[calc(100vw/3-1rem)] md:flex-none md:shrink-0 md:p-3"
+          role="region"
+          aria-labelledby="data-points-leader-title"
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          <header className="flex shrink-0 flex-row items-center justify-between py-1.5">
+            <h3
+              id="data-points-leader-title"
+              className="flex min-w-0 items-center gap-2 truncate text-sm font-semibold text-white lg:text-base"
             >
-              <ChevronRightIcon className="hidden size-5 md:block" aria-hidden />
-              <XIcon className="size-5 md:hidden" aria-hidden />
-            </button>
+              <span className="truncate">Таблица лидеров</span>
+              {isBackgroundRefreshing && (
+                <span
+                  className="inline-flex size-1.5 shrink-0 rounded-sm bg-(--accent-orb) outline outline-1 outline-black/80"
+                  aria-label="Обновляем таблицу лидеров"
+                  title="Обновляем таблицу лидеров"
+                />
+              )}
+            </h3>
+            <div className={cn("flex w-fit flex-row items-center gap-1", styles.buttonsPointsLeader)} onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                onClick={handleClose}
+                className="inline-flex items-center justify-center"
+                aria-label="Скрыть таблицу лидеров"
+              >
+                <ChevronRightIcon className="hidden size-5 md:block" aria-hidden />
+                <XIcon className="size-5 md:hidden" aria-hidden />
+              </button>
+            </div>
+          </header>
+          <div className="mt-1 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-1.5 pr-1 [-webkit-overflow-scrolling:touch]">
+            <div className="relative">
+              <ul ref={leaderboardListRef} className={cn("flex flex-col gap-1", pairLinks.length > 0 && "pl-4")}>
+                {sortedData.map((item, index) => {
+                  const rank = index + 1
+                  const isPrizePlace = prizes.includes(rank)
+                  const tgKey = normalizeTelegramId(item.telegram_id)
+                  const answerOrder = Number.isFinite(tgKey) ? answerOrderByTelegramId.get(tgKey) : undefined
+                  const answerEntriesByIndex = Number.isFinite(tgKey) ? answerEntriesByTelegramId.get(tgKey) : undefined
+                  const team = Number.isFinite(tgKey) ? teamOfMember(teamsState?.teams, tgKey) : undefined
+                  const partnerId = partnerTelegramId(team, tgKey)
+                  return (
+                    <UserPointsLeaderItem
+                      key={item.telegram_id}
+                      telegram_id={item.telegram_id}
+                      tgId={tgId}
+                      points={reportUserTotalPoints(item)}
+                      rank={rank}
+                      rank_delta={item.rank_delta}
+                      points_delta={item.points_delta}
+                      isPrizePlace={isPrizePlace}
+                      answerOrder={answerOrder}
+                      isQuestionEnded={isQuestionEnded}
+                      elementAvatarId={elementAvatarId}
+                      totalQuestions={totalQuestions}
+                      activeIndex={activeIndex}
+                      answerEntriesByIndex={answerEntriesByIndex}
+                      pairColor={team ? pairColor(team.id) : undefined}
+                      partnerTelegramId={partnerId}
+                    />
+                  )
+                })}
+                {!sortedData.length ? (
+                  <li className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/65">Нет участников</li>
+                ) : null}
+                <li className="spacer-bottom-next hidden md:block" aria-hidden />
+              </ul>
+              <PairBezierOverlay pairs={pairLinks} orientation="vertical" />
+            </div>
           </div>
-        </header>
-        <div className="mt-1 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-1.5 pr-1 [-webkit-overflow-scrolling:touch]">
-          <div className="relative">
-            <ul ref={leaderboardListRef} className={cn("flex flex-col gap-1", pairLinks.length > 0 && "pl-4")}>
-              {sortedData.map((item, index) => {
-                const rank = index + 1
-                const isPrizePlace = prizes.includes(rank)
-                const tgKey = normalizeTelegramId(item.telegram_id)
-                const answerOrder = Number.isFinite(tgKey) ? answerOrderByTelegramId.get(tgKey) : undefined
-                const answerEntriesByIndex = Number.isFinite(tgKey) ? answerEntriesByTelegramId.get(tgKey) : undefined
-                const team = Number.isFinite(tgKey) ? teamOfMember(teamsState?.teams, tgKey) : undefined
-                const partnerId = partnerTelegramId(team, tgKey)
-                return (
-                  <UserPointsLeaderItem
-                    key={item.telegram_id}
-                    telegram_id={item.telegram_id}
-                    tgId={tgId}
-                    points={reportUserTotalPoints(item)}
-                    rank={rank}
-                    rank_delta={item.rank_delta}
-                    points_delta={item.points_delta}
-                    isPrizePlace={isPrizePlace}
-                    answerOrder={answerOrder}
-                    isQuestionEnded={isQuestionEnded}
-                    elementAvatarId={elementAvatarId}
-                    totalQuestions={totalQuestions}
-                    activeIndex={activeIndex}
-                    answerEntriesByIndex={answerEntriesByIndex}
-                    pairColor={team ? pairColor(team.id) : undefined}
-                    partnerTelegramId={partnerId}
-                  />
-                )
-              })}
-              {!sortedData.length ? (
-                <li className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/65">Нет участников</li>
-              ) : null}
-              <li className="spacer-bottom-next hidden md:block" aria-hidden />
-            </ul>
-            <PairBezierOverlay pairs={pairLinks} orientation="vertical" />
-          </div>
-        </div>
-      </section>
+        </section>
       </div>
     </>
   )

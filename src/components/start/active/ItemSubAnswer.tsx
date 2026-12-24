@@ -58,7 +58,7 @@ function ItemSubAnswer({
         }}
       >
         {showCountBar && <GetCount fraction={getCount(id)} />}
-        <span className="relative z-1 min-w-0 flex-1 md:text-xl lg:pr-7 lg:text-2xl xl:text-3xl">{description}</span>
+        <span className="relative z-1 min-w-0 flex-1 md:text-xl md:leading-snug lg:pr-7 xl:text-2xl">{description}</span>
         {results && isCorrectAnswer ? (
           <Check
             className="relative z-1 size-4.5 shrink-0 lg:absolute lg:right-5 lg:top-1/2 lg:-translate-y-1/2"
