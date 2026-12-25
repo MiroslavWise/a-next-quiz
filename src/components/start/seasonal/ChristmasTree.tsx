@@ -49,7 +49,7 @@ function ChristmasTree({ className }: ChristmasTreeProps) {
   return (
     <svg
       viewBox="0 0 320 320"
-      className={cn(styles.tree, className)}
+      className={cn("pointer-events-none select-none", styles.tree, className)}
       aria-hidden
       focusable="false"
       preserveAspectRatio="xMidYMax meet"

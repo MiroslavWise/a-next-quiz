@@ -3,8 +3,16 @@ import { isTMA, off, on, postEvent, retrieveLaunchParams, supports } from "@tma.
 import { SITE_ORIGIN } from "@/lib/site"
 import { postReportShareMessage } from "@/api/reports"
 
-/** Публичная JPEG-картинка для превью приглашения (Bot API принимает в photo_url только JPEG). */
-export const INVITE_SHARE_PHOTO_URL = `${SITE_ORIGIN}/og/quiz-invite.jpg`
+/**
+ * Картинка для превью приглашения: обложка квиза, перекодированная в JPEG (Bot API принимает в photo_url
+ * только JPEG), или заглушка — см. src/app/share-image/[reportId]/route.ts.
+ * Берём origin, с которого открыт Mini App: Telegram скачает картинку оттуда же.
+ */
+export function inviteSharePhotoUrl(reportId: string | number): string {
+  const origin =
+    typeof window !== "undefined" && window.location.protocol === "https:" ? window.location.origin : SITE_ORIGIN
+  return `${origin}/share-image/${encodeURIComponent(String(reportId))}`
+}
 
 /** Сколько ждём ответа Telegram после открытия окна «Отправить сообщение». */
 const PREPARED_MESSAGE_TIMEOUT_MS = 10 * 60_000
@@ -79,7 +87,7 @@ function openTelegramShareLink(url: string, text: string): boolean {
 export async function shareInvite({ reportId, url, text }: ShareInviteParams): Promise<InviteShareResult> {
   if (canSendPreparedMessage()) {
     try {
-      const { id } = await postReportShareMessage(reportId, INVITE_SHARE_PHOTO_URL)
+      const { id } = await postReportShareMessage(reportId, inviteSharePhotoUrl(reportId))
       return await sendPreparedMessage(id)
     } catch (error) {
       console.warn("shareMessage failed, falling back to t.me/share", error)

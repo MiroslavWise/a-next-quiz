@@ -362,11 +362,18 @@ function StatusWaiting(props: IProps) {
           canInvite={meInUsers && !isLeader}
         />
         {/* Место под ёлку: в конце прокрутки она видна целиком, не под карточками */}
-        <div className="h-[min(22svh,180px)] shrink-0" aria-hidden />
+        <div className="h-20 shrink-0" aria-hidden />
         <div className={isLeader ? "spacer-bottom-next" : "spacer-bottom-game"} aria-hidden />
       </div>
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[2] flex justify-center" aria-hidden>
-        <ChristmasTree className="h-[min(34svh,280px)] w-auto max-w-[90vw] opacity-90" />
+      {/* Декор: не перехватывает клики. У ведущего стоит над fixed-кнопкой старта, иначе она её закроет. */}
+      <div
+        className={cn(
+          "pointer-events-none fixed inset-x-0 z-[2] flex justify-center select-none",
+          isLeader ? "bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))]" : "bottom-0",
+        )}
+        aria-hidden
+      >
+        <ChristmasTree className="h-24 w-auto opacity-90" />
       </div>
       {isLeader && (
         <Suspense fallback={null}>
